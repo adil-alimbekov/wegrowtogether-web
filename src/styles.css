@@ -542,3 +542,38 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chip[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .chip[aria-pressed=true] .dot-mine { background: var(--bg); }
 .ava { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 800 17px var(--head); color: var(--on-accent); flex: none; }
+
+/* ——— календарь ——— */
+.cal-layout { display: grid; gap: 22px; }
+@media (min-width: 960px) { .cal-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; } }
+.cal { display: grid; gap: 12px; }
+.cal-h { display: flex; align-items: center; justify-content: space-between; }
+.cal-h b { font: 800 20px var(--head); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-grid .wd { text-align: center; font-size: 12.5px; font-weight: 600; color: var(--mute); padding: 4px 0; }
+.cal-day { aspect-ratio: 1; min-height: 42px; border: 0; border-radius: 12px; background: none; cursor: pointer; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: 4px 0 6px; font: 600 15px var(--body); color: var(--ink); }
+.cal-day:hover { background: var(--bg2); }
+.cal-day[data-other] { color: color-mix(in srgb, var(--mute) 60%, transparent); }
+.cal-day[data-today] span { color: var(--coral-t); font-weight: 800; }
+.cal-day[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+.cal-day[aria-pressed=true] span { color: var(--bg); }
+.cal-day .dots { display: flex; gap: 3px; height: 6px; }
+.cal-day .dots i { width: 6px; height: 6px; border-radius: 50%; }
+.cal-sel { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ev-row { display: grid; gap: 2px; text-align: left; width: 100%; padding: 12px 14px 12px 16px; border: 0; border-radius: 14px; background: var(--bg); cursor: pointer; border-left: 4px solid var(--c); text-decoration: none; color: var(--ink); font: inherit; }
+.ev-row:hover { background: var(--bg2); }
+.ev-row b { font: 700 16px/1.3 var(--head); }
+.ev-time { font-size: 13px; color: var(--mute); font-weight: 500; }
+.bday-hint { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+
+/* ——— время вместе ——— */
+.today-top { display: grid; gap: 14px; margin-top: 8px; }
+@media (min-width: 960px) { .today-top { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+.time-card { display: grid; gap: 14px; }
+.time-card h2 { font-size: 22px; }
+.week { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 120px; align-items: end; padding-top: 8px; }
+.week .goal { position: absolute; left: 0; right: 0; border-top: 2px dashed color-mix(in srgb, var(--sage) 70%, transparent); margin-bottom: 20px; }
+.week .bar { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 4px; justify-items: center; }
+.week .bar span { align-self: end; width: 100%; max-width: 34px; min-height: 4px; border-radius: 8px 8px 4px 4px; background: color-mix(in srgb, var(--coral) 55%, var(--bg2)); }
+.week .bar[data-today] span { background: var(--coral); }
+.week .bar small { font-size: 12px; color: var(--mute); font-weight: 600; }

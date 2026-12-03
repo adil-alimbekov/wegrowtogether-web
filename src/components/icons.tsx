@@ -21,3 +21,4 @@ export const ISearch = () => <svg {...p}><circle cx="11" cy="11" r="6.5" /><path
 export const IX = () => <svg {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>
 export const IArrow = () => <svg {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 export const IQuote = () => <svg {...p}><path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6" /></svg>
+export const ICal = () => <svg {...p}><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>

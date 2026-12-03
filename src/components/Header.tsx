@@ -4,7 +4,7 @@ import { useT } from '../lib/useT'
 import { useRoute } from '../lib/router'
 import { Mark } from './Logo'
 import { LIVE } from '../lib/backend'
-import { IAuto, IBubble, IFamily, IHome, IMoon, IPhone, ISprout, ISun } from './icons'
+import { IAuto, IBubble, IFamily, IHome, IMoon, IPhone, ISprout, ISun, ICal } from './icons'
 
 const section = (route: string) => route.split('/')[0]
 
@@ -30,6 +30,7 @@ export function Header() {
         <nav className="topnav" aria-label={t.nav_main}>
           {inApp && <a href="/today" aria-current={here === 'today' ? 'page' : undefined}>{t.nav_today}</a>}
           {links.map(([to, l]) => <a key={to} href={'/' + to} aria-current={here === to ? 'page' : undefined}>{l}</a>)}
+          {inApp && <a href="/calendar" aria-current={here === 'calendar' ? 'page' : undefined}>{t.nav_calendar}</a>}
           {inApp && <a href="/family" aria-current={here === 'family' ? 'page' : undefined}>{t.nav_family}</a>}
         </nav>
         <div className="hdr-tools">
@@ -63,7 +64,7 @@ export function TabBar() {
     [inApp ? '/today' : '/', t.nav_today, <IHome />, inApp ? here === 'today' : here === ''],
     ['/situations', t.nav_situations, <IBubble />, here === 'situations'],
     ['/growth', t.nav_growth, <ISprout />, here === 'growth'],
-    ['/guides', t.nav_guides, <IPhone />, here === 'guides'],
+    inApp ? ['/calendar', t.nav_calendar, <ICal />, here === 'calendar'] : ['/guides', t.nav_guides, <IPhone />, here === 'guides'],
     [inApp ? '/family' : '/register', t.nav_family, <IFamily />, here === 'family'],
   ]
   return (

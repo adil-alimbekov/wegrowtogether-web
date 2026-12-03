@@ -8,12 +8,16 @@ import { fmt } from '../i18n'
 import { useTitle } from '../lib/meta'
 import { IArrow, IPlus } from '../components/icons'
 import { SituationCard, useFamilyStages } from './Situations'
+import { TimeTogether } from '../components/TimeTogether'
+import { occurrences } from '../lib/dates'
+import { KIND_C } from './Calendar'
 
 export function Today() {
   const { t, lang } = useT()
   const s = useStore(x => x)
   useTitle(t.nav_today)
   const stages = useFamilyStages()
+  const soon = occurrences(s.events, new Date(), 8).filter((x, i, a) => a.findIndex(y => y.e.id === x.e.id) === i).slice(0, 4)
   const p = s.pregnancy && pregnancyInfo({ year: s.pregnancy.dueYear, month: s.pregnancy.dueMonth })
   const kids = s.children.map((c, i) => {
     const m = ageInMonths({ year: c.birthYear, month: c.birthMonth })
@@ -43,6 +47,18 @@ export function Today() {
             </a>
           )}
           {!kids.length && <a className="kid-chip add" href="/child-new"><IPlus /><span>{t.td_add_child}</span></a>}
+        </div>
+
+        <div className="today-top">
+          <TimeTogether />
+          <section className="panel stack" style={{ gap: 10, alignContent: 'start' }}>
+            <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 22 }}>{t.nav_calendar}</h2><a className="more-link" href="/calendar">{t.cal_add}<IArrow /></a></div>
+            {soon.length ? soon.map(({ day, e }) => (
+              <a key={e.id + day} className="ev-row" href="/calendar" style={{ ['--c' as string]: KIND_C[e.kind] }}>
+                <span className="ev-time">{new Date(day + 'T12:00').toLocaleDateString(lang === 'kg' ? 'ky-KG' : 'ru-RU', { weekday: 'short', day: 'numeric', month: 'short' })}{e.time ? ' · ' + e.time : ''}</span><b>{e.title}</b>
+              </a>
+            )) : <p className="small">{t.cal_empty}</p>}
+          </section>
         </div>
 
         <section className="today-sec">

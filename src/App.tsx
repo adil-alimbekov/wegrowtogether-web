@@ -14,6 +14,7 @@ import { SituationPage, SituationsList } from './screens/Situations'
 import { Growth } from './screens/Growth'
 import { GuidePage, GuidesList } from './screens/Guides'
 import { NotFound } from './screens/NotFound'
+import { Calendar } from './screens/Calendar'
 import { ChildForm, PregnancyForm } from './screens/ChildForm'
 import { Privacy, Sos } from './screens/Sos'
 import { useRoute } from './lib/router'
@@ -42,7 +43,7 @@ export default function App() {
   useEffect(() => { document.documentElement.lang = lang === 'kg' ? 'ky' : 'ru' }, [lang])
 
   const [sec, param] = route.split('/')
-  const needUser = ['status', 'story', 'confirm', 'picks', 'today', 'family', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
+  const needUser = ['status', 'story', 'confirm', 'picks', 'today', 'family', 'calendar', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
   const flow = ['register', 'login', 'status', 'story', 'confirm', 'picks', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
   let screen
   if (needUser && !user) screen = <Register />
@@ -55,6 +56,7 @@ export default function App() {
   else if (route === 'picks') screen = <Picks />
   else if (route === 'today' || route === 'home') screen = <Today />
   else if (route === 'family') screen = <Family />
+  else if (route === 'calendar') screen = <Calendar />
   else if (route === 'child-new') screen = <ChildForm key="new" />
   else if (route.startsWith('child-')) screen = <ChildForm key={route} id={route.slice(6)} />
   else if (route === 'pregnancy') screen = <PregnancyForm />

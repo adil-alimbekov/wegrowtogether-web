@@ -82,12 +82,14 @@ export async function pullAll() {
   const { data: fid, error } = await sb.rpc('ensure_family')
   if (error) throw error
   familyId = fid as string
-  const [p, ch, pg, cs, fb] = await Promise.all([
+  const [p, ch, pg, cs, fb, ev, tl] = await Promise.all([
     sb.from('profiles').select('*').eq('user_id', u.user.id).single(),
     sb.from('children').select('*').eq('family_id', familyId).order('created_at'),
     sb.from('pregnancies').select('*').eq('family_id', familyId).maybeSingle(),
     sb.from('consents').select('*').order('given_at'),
     sb.from('tip_feedback').select('tip_id,kind'),
+    sb.from('family_events').select('*').eq('family_id', familyId).order('day'),
+    sb.from('time_log').select('day,minutes,what').eq('user_id', u.user.id),
   ])
   const prof = p.data
   syncing = true
@@ -106,6 +108,9 @@ export async function pullAll() {
       snoozedUntil: prof?.snoozed_until ?? undefined,
     },
     feedback: Object.fromEntries((fb.data ?? []).map(f => [f.tip_id, f.kind])),
+    // если таблиц календаря ещё нет на сервере, оставляем то, что есть в браузере
+    events: ev.error ? s.events : (ev.data ?? []).map(e => ({ id: e.id, title: e.title, day: e.day, time: e.at_time ?? undefined, kind: e.kind, repeat: e.repeat, childId: e.child_id ?? undefined, note: e.note ?? undefined })),
+    timeLog: tl.error ? s.timeLog : Object.fromEntries((tl.data ?? []).map(x => [x.day, { minutes: x.minutes, what: x.what ?? [] }])),
   }))
   syncing = false
 }
@@ -206,6 +211,17 @@ async function push(prev: State, next: State) {
     for (const [id, kind] of Object.entries(next.feedback)) if (prev.feedback[id] !== kind) ops.push(sb.from('tip_feedback').upsert({ user_id: uid, tip_id: id, kind }))
     const gone = Object.keys(prev.feedback).filter(id => !(id in next.feedback))
     if (gone.length) ops.push(sb.from('tip_feedback').delete().eq('user_id', uid).in('tip_id', gone))
+  }
+  if (!same(prev.events, next.events)) {
+    const changed = next.events.filter(e => !same(e, prev.events.find(x => x.id === e.id)))
+    const removed = prev.events.filter(e => !next.events.some(x => x.id === e.id)).map(e => e.id)
+    if (changed.length) ops.push(sb.from('family_events').upsert(changed.map(e => ({ id: e.id, family_id: familyId, child_id: e.childId ?? null, title: e.title, day: e.day, at_time: e.time ?? null, kind: e.kind, repeat: e.repeat, note: e.note ?? null }))))
+    if (removed.length) ops.push(sb.from('family_events').delete().in('id', removed))
+  }
+  if (!same(prev.timeLog, next.timeLog)) {
+    for (const [day, e] of Object.entries(next.timeLog)) if (!same(e, prev.timeLog[day])) ops.push(sb.from('time_log').upsert({ user_id: uid, day, minutes: e.minutes, what: e.what }))
+    const gone = Object.keys(prev.timeLog).filter(d => !(d in next.timeLog))
+    if (gone.length) ops.push(sb.from('time_log').delete().eq('user_id', uid).in('day', gone))
   }
   const res = await Promise.all(ops)
   const err = res.find(r => r.error)?.error as { message?: string } | undefined

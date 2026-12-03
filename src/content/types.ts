@@ -54,3 +54,19 @@ export interface Guide {
   sections: { title: string; steps: string[]; note?: string }[]
   sources: string[]
 }
+
+/** Кыргызский перевод ситуации (черновик, вычитывает носитель языка). */
+export type SituationKg = Pick<Situation, 'title' | 'short' | 'why' | 'now' | 'say' | 'avoid' | 'later' | 'specialist'>
+/** Перевод вехи года: skills в том же порядке, что в русском. */
+export type MilestoneKg = { title: string; lead: string; skills: string[]; parent: string[]; watch?: string }
+export type GuideKg = { title: string; lead: string; sections: { title: string; steps: string[]; note?: string }[] }
+
+/** Идея, чем заняться с ребёнком. */
+export interface Activity {
+  id: string
+  stages: Stage[]
+  minutes: number          // 5, 10, 15, 30, 60
+  place: 'home' | 'outside' | 'anywhere'
+  ru: { title: string; how: string }  // how: 1–3 предложения, что делать и что это развивает
+  kg: { title: string; how: string }
+}
