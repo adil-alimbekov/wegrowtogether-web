@@ -11,12 +11,18 @@ import { SituationCard, useFamilyStages } from './Situations'
 import { TimeTogether } from '../components/TimeTogether'
 import { occurrences } from '../lib/dates'
 import { KIND_C } from './Calendar'
+import { IdeaCard, ideaOfDay } from './Ideas'
+import { locMilestone, useKg } from '../content/l10n'
+import { useState } from 'react'
 
 export function Today() {
   const { t, lang } = useT()
   const s = useStore(x => x)
   useTitle(t.nav_today)
   const stages = useFamilyStages()
+  const [shift, setShift] = useState(0)
+  const k = useKg()
+  const idea = ideaOfDay(stages, shift)
   const soon = occurrences(s.events, new Date(), 8).filter((x, i, a) => a.findIndex(y => y.e.id === x.e.id) === i).slice(0, 4)
   const p = s.pregnancy && pregnancyInfo({ year: s.pregnancy.dueYear, month: s.pregnancy.dueMonth })
   const kids = s.children.map((c, i) => {
@@ -61,6 +67,11 @@ export function Today() {
           </section>
         </div>
 
+        {idea && <section className="today-sec">
+          <div className="row" style={{ justifyContent: 'space-between' }}><h2>{t.id_today}</h2><a className="more-link" href="/ideas">{t.id_all}<IArrow /></a></div>
+          <div className="idea-today"><IdeaCard a={idea} /><button className="btn btn-soft btn-sm" onClick={() => setShift(x => x + 1)}>{t.id_other}</button></div>
+        </section>}
+
         <section className="today-sec">
           <h2>{t.td_for_you}</h2>
           <TipCards more />
@@ -70,8 +81,9 @@ export function Today() {
           <h2>{t.td_growth}</h2>
           <div className="sit-grid">
             {kids.map(({ c, y }) => {
-              const ms = MILESTONES.find(x => x.age === y)
-              if (!ms) return null
+              const raw = MILESTONES.find(x => x.age === y)
+              if (!raw) return null
+              const ms = locMilestone(raw, k)
               return (
                 <a key={c.id} className="sit-card grow-card" href={'/growth/' + y}>
                   <span className="sit-topic">{c.name} · {formatAge(y * 12, lang)}</span>

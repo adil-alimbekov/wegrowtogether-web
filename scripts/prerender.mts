@@ -3,6 +3,7 @@
 // React при загрузке заменяет этот текст живым интерфейсом.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { GUIDES, MILESTONES, SITUATIONS, READY_AT_18 } from '../src/content/index.ts'
+import { ACTIVITIES } from '../src/content/activities.ts'
 
 const SITE = 'https://wegrowtogether-web.vercel.app'
 const dist = new URL('../dist/', import.meta.url).pathname
@@ -40,6 +41,8 @@ page('guides', 'Гаджеты и безопасность', 'Пошаговые
   `<h1>Гаджеты и безопасность</h1>` + ul(GUIDES.map(g => g.title)))
 for (const g of GUIDES) page('guides/' + g.slug, g.title, g.lead,
   `<h1>${esc(g.title)}</h1><p>${esc(g.lead)}</p>` + g.sections.map(s => `<h2>${esc(s.title)}</h2>${ul(s.steps)}`).join(''))
+page('ideas', 'Чем заняться с ребёнком', 'Идеи без гаджетов на 5–60 минут для детей от рождения до 18 лет: дома, во дворе и в дороге.',
+  `<h1>Чем заняться с ребёнком</h1>` + ACTIVITIES.map(a => `<h2>${esc(a.ru.title)}</h2><p>${esc(a.ru.how)}</p>`).join(''))
 page('sos', 'SOS', 'Номера экстренных служб Кыргызстана и первые шаги, если ребёнок заболел, пропал или в опасности.', '<h1>SOS</h1><p>103 — скорая, 102 — милиция, 101 — пожарная, 112 — служба спасения, 111 — детский телефон доверия.</p>')
 
 writeFileSync(dist + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`)

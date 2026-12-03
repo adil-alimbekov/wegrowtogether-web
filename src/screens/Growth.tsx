@@ -1,10 +1,11 @@
-import { MILESTONES, READY_AT_18, type MilestoneArea } from '../content'
+import { MILESTONES, type MilestoneArea } from '../content'
 import { ageInMonths, formatAge } from '../lib/age'
 import { setFeedback, useStore } from '../lib/store'
 import { useT } from '../lib/useT'
 import { fmt } from '../i18n'
 import { go } from '../lib/router'
 import { useTitle } from '../lib/meta'
+import { locMilestone, locReady, useKg } from '../content/l10n'
 import { NotFound } from './NotFound'
 
 const AREA_C: Record<MilestoneArea, string> = {
@@ -50,8 +51,9 @@ export function Growth({ param }: { param?: string }) {
   return <Year m={m} />
 }
 
-function Year({ m }: { m: (typeof MILESTONES)[number] }) {
+function Year({ m: raw }: { m: (typeof MILESTONES)[number] }) {
   const { t, lang } = useT()
+  const m = locMilestone(raw, useKg())
   const kids = useStore(s => s.children)
   const label = yearLabel(m.age, lang, t)
   useTitle(`${t.gr_title}: ${label}`, m.lead)
@@ -64,7 +66,6 @@ function Year({ m }: { m: (typeof MILESTONES)[number] }) {
           <p className="lead">{t.gr_lead}</p>
         </header>
         <YearPicker current={m.age} />
-        {lang === 'kg' && <p className="note" style={{ marginTop: 16 }}>{t.sit_ru_only}</p>}
         <section className="year swap" key={m.age}>
           <div className="year-h">
             <span className="year-n">{label}</span>
@@ -102,11 +103,12 @@ function Year({ m }: { m: (typeof MILESTONES)[number] }) {
 }
 
 function Ready() {
-  const { t, lang } = useT()
+  const { t } = useT()
   const fb = useStore(s => s.feedback)
+  const READY = locReady(useKg())
   useTitle(t.gr_ready_t, t.gr_ready_lead)
-  const total = READY_AT_18.reduce((n, a) => n + a.items.length, 0)
-  const done = READY_AT_18.reduce((n, a, ai) => n + a.items.filter((_, i) => fb[`r18:${ai}:${i}`] === 'done').length, 0)
+  const total = READY.reduce((n, a) => n + a.items.length, 0)
+  const done = READY.reduce((n, a, ai) => n + a.items.filter((_, i) => fb[`r18:${ai}:${i}`] === 'done').length, 0)
   return (
     <main id="main" className="page">
       <div className="wrap">
@@ -115,7 +117,6 @@ function Ready() {
           <p className="lead">{t.gr_lead}</p>
         </header>
         <YearPicker current="ready" />
-        {lang === 'kg' && <p className="note" style={{ marginTop: 16 }}>{t.sit_ru_only}</p>}
         <section className="year">
           <div className="year-h">
             <span className="year-n">18</span>
@@ -125,7 +126,7 @@ function Ready() {
             <p className="small">{fmt(t.gr_done, { d: done, n: total })}</p>
           </div>
           <div className="ready-grid">
-            {READY_AT_18.map((a, ai) => (
+            {READY.map((a, ai) => (
               <div className="panel" key={a.area}>
                 <h3>{a.area}</h3>
                 <div className="stack" style={{ gap: 6, marginTop: 10 }}>

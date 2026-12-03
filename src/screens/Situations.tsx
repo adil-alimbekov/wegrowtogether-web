@@ -5,6 +5,7 @@ import { setFeedback, useStore } from '../lib/store'
 import { useT } from '../lib/useT'
 import { fmt } from '../i18n'
 import { IArrow, IBack, ICheck, ISearch, IX } from '../components/icons'
+import { locSituation, useKg } from '../content/l10n'
 import { NotFound } from './NotFound'
 import { useTitle } from '../lib/meta'
 
@@ -18,8 +19,9 @@ export function useFamilyStages(): Stage[] {
   }, [kids, preg])
 }
 
-export function SituationCard({ s, compact }: { s: Situation; compact?: boolean }) {
+export function SituationCard({ s: raw, compact }: { s: Situation; compact?: boolean }) {
   const { t, lang } = useT()
+  const s = locSituation(raw, useKg())
   return (
     <a className={'sit-card' + (compact ? ' compact' : '')} href={'/situations/' + s.slug} style={{ ['--c' as string]: TOPICS[s.topic].c }}>
       <span className="sit-topic">{TOPICS[s.topic][lang]}</span>
@@ -44,7 +46,8 @@ export function SituationsList() {
     if (stage !== 'all') u.set('age', stage)
     history.replaceState(null, '', '/situations' + (u.size ? '?' + u : ''))
   }, [q, stage])
-  const base = situationsFor(stage)
+  const k = useKg()
+  const base = situationsFor(stage).map(s => locSituation(s, k))
   const topics = [...new Set(base.map(s => s.topic))]
   const list = searchSituations(q, base.filter(s => topic === 'all' || s.topic === topic))
   return (
@@ -85,7 +88,9 @@ export function SituationsList() {
 
 export function SituationPage({ slug }: { slug: string }) {
   const { t, lang } = useT()
-  const s = situationBySlug(slug)
+  const k = useKg()
+  const raw = situationBySlug(slug)
+  const s = raw && locSituation(raw, k)
   const fb = useStore(x => x.feedback['sit:' + slug])
   useTitle(s?.title, s?.short)
   if (!s) return <NotFound />
@@ -95,7 +100,6 @@ export function SituationPage({ slug }: { slug: string }) {
     <main id="main" className="page">
       <article className="wrap article" style={{ ['--c' as string]: TOPICS[s.topic].c }}>
         <a className="crumb" href="/situations"><IBack />{t.sit_back}</a>
-        {lang === 'kg' && <p className="note">{t.sit_ru_only}</p>}
         <header className="art-h">
           <div className="row" style={{ gap: 6 }}>
             <span className="sit-topic">{TOPICS[s.topic][lang]}</span>

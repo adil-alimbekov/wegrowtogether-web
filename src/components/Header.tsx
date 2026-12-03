@@ -18,7 +18,7 @@ export function Header() {
   const next = theme === 'auto' ? 'light' : theme === 'light' ? 'dark' : 'auto'
   const label = theme === 'auto' ? t.theme_auto : theme === 'light' ? t.theme_light : t.theme_dark
   const here = section(route)
-  const links: [string, string][] = [['situations', t.nav_situations], ['growth', t.nav_growth], ['guides', t.nav_guides]]
+  const links: [string, string][] = [['situations', t.nav_situations], ['growth', t.nav_growth], ['ideas', t.nav_ideas], ['guides', t.nav_guides]]
   return (
     <header className="hdr">
       <a className="skip" href="#main">{t.skip}</a>

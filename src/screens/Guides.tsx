@@ -1,17 +1,19 @@
-import { GUIDES, SAFETY_KIT } from '../content'
+import { GUIDES } from '../content'
 import { setFeedback, useStore } from '../lib/store'
 import { useT } from '../lib/useT'
 import { fmt } from '../i18n'
 import { useTitle } from '../lib/meta'
 import { IArrow, IBack, IClock } from '../components/icons'
+import { locGuide, locKit, useKg } from '../content/l10n'
 import { NotFound } from './NotFound'
 
 const PLATFORM: Record<string, string> = { ios: 'iPhone · iPad', android: 'Android', any: '' }
 const PC: Record<string, string> = { ios: 'var(--sky)', android: 'var(--sage)', any: 'var(--coral)' }
 
 export function GuidesList() {
-  const { t, lang } = useT()
+  const { t } = useT()
   useTitle(t.gd_title, t.gd_lead)
+  const k = useKg()
   return (
     <main id="main" className="page">
       <div className="wrap">
@@ -19,9 +21,8 @@ export function GuidesList() {
           <h1>{t.gd_title}</h1>
           <p className="lead">{t.gd_lead}</p>
         </header>
-        {lang === 'kg' && <p className="note" style={{ marginBottom: 16 }}>{t.sit_ru_only}</p>}
         <div className="sit-grid">
-          {GUIDES.map(g => (
+          {GUIDES.map(raw => locGuide(raw, k)).map(g => (
             <a key={g.slug} className="sit-card guide-card" href={'/guides/' + g.slug} style={{ ['--c' as string]: PC[g.platform ?? 'any'] }}>
               <span className="sit-topic">{PLATFORM[g.platform ?? 'any'] || t.nav_guides}</span>
               <b>{g.title}</b>
@@ -33,7 +34,7 @@ export function GuidesList() {
         <section style={{ marginTop: 48 }}>
           <h2>{t.gd_kit}</h2>
           <div className="kit">
-            {SAFETY_KIT.map(k => (
+            {locKit(k).map(k => (
               <div className="kit-item" key={k.title}>
                 <div className="row" style={{ justifyContent: 'space-between', alignItems: 'start' }}>
                   <b>{k.title}</b><span className="pill">{k.age}</span>
@@ -50,19 +51,20 @@ export function GuidesList() {
 }
 
 export function GuidePage({ slug }: { slug: string }) {
-  const { t, lang } = useT()
-  const g = GUIDES.find(x => x.slug === slug)
+  const { t } = useT()
+  const k = useKg()
+  const raw = GUIDES.find(x => x.slug === slug)
+  const g = raw && locGuide(raw, k)
   const fb = useStore(s => s.feedback)
   useTitle(g?.title, g?.lead)
   if (!g) return <NotFound />
   const keys = g.sections.flatMap((s, si) => s.steps.map((_, i) => `g:${g.slug}:${si}:${i}`))
   const done = keys.filter(k => fb[k] === 'done').length
-  const others = GUIDES.filter(x => x.slug !== g.slug).slice(0, 3)
+  const others = GUIDES.filter(x => x.slug !== g.slug).slice(0, 3).map(o => locGuide(o, k))
   return (
     <main id="main" className="page">
       <article className="wrap article" style={{ ['--c' as string]: PC[g.platform ?? 'any'] }}>
         <a className="crumb" href="/guides"><IBack />{t.gd_back}</a>
-        {lang === 'kg' && <p className="note">{t.sit_ru_only}</p>}
         <header className="art-h">
           <div className="row" style={{ gap: 6 }}>
             {g.platform && g.platform !== 'any' && <span className="sit-topic">{PLATFORM[g.platform]}</span>}

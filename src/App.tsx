@@ -15,6 +15,7 @@ import { Growth } from './screens/Growth'
 import { GuidePage, GuidesList } from './screens/Guides'
 import { NotFound } from './screens/NotFound'
 import { Calendar } from './screens/Calendar'
+import { Ideas } from './screens/Ideas'
 import { ChildForm, PregnancyForm } from './screens/ChildForm'
 import { Privacy, Sos } from './screens/Sos'
 import { useRoute } from './lib/router'
@@ -57,6 +58,7 @@ export default function App() {
   else if (route === 'today' || route === 'home') screen = <Today />
   else if (route === 'family') screen = <Family />
   else if (route === 'calendar') screen = <Calendar />
+  else if (route === 'ideas') screen = <Ideas />
   else if (route === 'child-new') screen = <ChildForm key="new" />
   else if (route.startsWith('child-')) screen = <ChildForm key={route} id={route.slice(6)} />
   else if (route === 'pregnancy') screen = <PregnancyForm />

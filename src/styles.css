@@ -194,8 +194,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .b-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .b-list li { padding: 10px 14px; border-radius: 14px; background: var(--bg); font: 600 15px var(--head); }
 .bento-card.sos h3 { color: var(--sos); }
-@media (min-width: 760px) { .bento { grid-template-columns: 1fr 1fr; } .bento-card.big { grid-row: span 3; } }
-@media (min-width: 1100px) { .bento { grid-template-columns: 1.3fr 1fr 1fr; } .bento-card.big { grid-row: span 2; } .bento-card.sos { grid-column: span 2; } }
+@media (min-width: 760px) { .bento { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 760px) { .bento-card.big { grid-row: span 2; } }
+@media (min-width: 1100px) { .bento { grid-template-columns: 1.3fr 1fr 1fr; } }
 
 .personal { display: grid; gap: 28px; }
 .promises { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: center; }
@@ -577,3 +578,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .week .bar span { align-self: end; width: 100%; max-width: 34px; min-height: 4px; border-radius: 8px 8px 4px 4px; background: color-mix(in srgb, var(--coral) 55%, var(--bg2)); }
 .week .bar[data-today] span { background: var(--coral); }
 .week .bar small { font-size: 12px; color: var(--mute); font-weight: 600; }
+.idea-today { display: grid; gap: 10px; justify-items: start; } .idea-today .sit-card { width: 100%; max-width: 760px; }

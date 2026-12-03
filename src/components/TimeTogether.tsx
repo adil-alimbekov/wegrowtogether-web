@@ -8,7 +8,7 @@ const QUICK = [15, 30, 60, 90, 120]
 
 export function fmtMin(m: number, lang: 'ru' | 'kg') {
   const h = Math.floor(m / 60), r = m % 60
-  if (lang === 'kg') return h ? `${h} с${r ? ` ${r} мүн` : ''}` : `${r} мүн`
+  if (lang === 'kg') return h ? `${h} саат${r ? ` ${r} мүн` : ''}` : `${r} мүн`
   return h ? `${h} ч${r ? ` ${r} мин` : ''}` : `${r} мин`
 }
 
@@ -37,7 +37,7 @@ export function TimeTogether() {
         <p className="muted">{t.tm_lead}</p>
       </div>
       <div className="chips" role="group" aria-label={t.tm_title}>
-        {QUICK.map(m => <button key={m} className="chip" aria-pressed={cur?.minutes === m} onClick={() => set(m)}>{m === 120 ? '2 ' + (lang === 'kg' ? 'с+' : 'ч+') : fmtMin(m, lang)}</button>)}
+        {QUICK.map(m => <button key={m} className="chip" aria-pressed={cur?.minutes === m} onClick={() => set(m)}>{m === 120 ? '2 ' + (lang === 'kg' ? 'саат+' : 'ч+') : fmtMin(m, lang)}</button>)}
       </div>
       {cur && <>
         <p className="small" style={{ fontWeight: 600 }}>{t.tm_what}</p>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Numbers } from '../components/Numbers'
-import { IArrow, IBubble, ICheck, IPhone, ISearch, IShield, ISprout } from '../components/icons'
+import { IArrow, IBubble, ICheck, IPhone, ISearch, IShield, ISprout, IGrow } from '../components/icons'
 import { MILESTONES, SITUATIONS, STAGE_AGE, STAGE_ORDER, situationsFor } from '../content'
 import { type Stage } from '../lib/age'
 import type { Concern } from '../lib/parser'
@@ -9,7 +9,10 @@ import { fmt } from '../i18n'
 import { go } from '../lib/router'
 import { useStore } from '../lib/store'
 import { useTitle } from '../lib/meta'
+import { ACTIVITIES } from '../content/activities'
 import { yearLabel } from './Growth'
+import { locMilestone, locSituation, useKg } from '../content/l10n'
+
 
 const STAGE_C: Record<Stage, string> = { prenatal: 'var(--lilac)', s0_3: 'var(--coral)', s3_7: '#F2C46D', s7_12: 'var(--sage)', s12_18: 'var(--sky)', adult: 'var(--sky)' }
 export const STAGE_CONCERN: Record<Stage, Concern> = { prenatal: 'birth_prep', s0_3: 'sleep', s3_7: 'tantrums', s7_12: 'homework', s12_18: 'teen', adult: 'other' }
@@ -28,9 +31,11 @@ export function Landing() {
   const [stage, setStage] = useState<Stage>('s3_7')
   const [q, setQ] = useState('')
   const n = SITUATIONS.length
-  const sample = SITUATIONS.find(s => s.stages.includes('s3_7') && s.topic === 'emotions') ?? SITUATIONS[0]
-  const asked = situationsFor(stage).slice(0, 3)
-  const ms = MILESTONES.find(m => m.age === STAGE_AGE[stage])
+  const k = useKg()
+  const sample = locSituation(SITUATIONS.find(s => s.stages.includes('s3_7') && s.topic === 'emotions') ?? SITUATIONS[0], k)
+  const asked = situationsFor(stage).slice(0, 3).map(s => locSituation(s, k))
+  const msRaw = MILESTONES.find(m => m.age === STAGE_AGE[stage])
+  const ms = msRaw && locMilestone(msRaw, k)
   const search = (e: FormEvent) => { e.preventDefault(); go('situations?q=' + encodeURIComponent(q.trim())) }
   const start = () => (user ? go('status') : startWith())
 
@@ -112,10 +117,10 @@ export function Landing() {
               <span className="b-ic"><IBubble /></span>
               <h3>{t.l_inside_sit}</h3>
               <p>{fmt(t.l_inside_sit_d, { n })}</p>
-              <ul className="b-list">{SITUATIONS.filter((_, i) => i % 9 === 2).slice(0, 5).map(s => <li key={s.slug}>{s.title}</li>)}</ul>
+              <ul className="b-list">{SITUATIONS.filter((_, i) => i % 9 === 2).slice(0, 5).map(s => locSituation(s, k)).map(s => <li key={s.slug}>{s.title}</li>)}</ul>
             </a>
             <a className="bento-card" href="/growth" style={{ ['--c' as string]: 'var(--sage)' }}>
-              <span className="b-ic"><ISprout /></span>
+              <span className="b-ic"><IGrow /></span>
               <h3>{t.l_inside_grow}</h3>
               <p>{t.l_inside_grow_d}</p>
             </a>
@@ -123,6 +128,11 @@ export function Landing() {
               <span className="b-ic"><IPhone /></span>
               <h3>{t.l_inside_guides}</h3>
               <p>{t.l_inside_guides_d}</p>
+            </a>
+            <a className="bento-card" href="/ideas" style={{ ['--c' as string]: '#F2C46D' }}>
+              <span className="b-ic"><ISprout /></span>
+              <h3>{t.l_inside_ideas}</h3>
+              <p>{fmt(t.l_inside_ideas_d, { n: ACTIVITIES.length })}</p>
             </a>
             <a className="bento-card sos" href="/sos" style={{ ['--c' as string]: 'var(--sos)' }}>
               <span className="b-ic"><IShield /></span>
