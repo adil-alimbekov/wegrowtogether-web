@@ -1,35 +1,76 @@
+import type { ReactNode } from 'react'
 import { setState, useStore } from '../lib/store'
 import { useT } from '../lib/useT'
+import { useRoute } from '../lib/router'
 import { Mark } from './Logo'
 import { LIVE } from '../lib/backend'
-import { IAuto, IMoon, ISun } from './icons'
+import { IAuto, IBubble, IFamily, IHome, IMoon, IPhone, ISprout, ISun } from './icons'
+
+const section = (route: string) => route.split('/')[0]
 
 export function Header() {
   const { t, lang } = useT()
+  const route = useRoute()
   const theme = useStore(s => s.theme)
   const user = useStore(s => s.user)
   const onboarded = useStore(s => s.onboarded)
+  const inApp = !!(user && onboarded)
   const next = theme === 'auto' ? 'light' : theme === 'light' ? 'dark' : 'auto'
   const label = theme === 'auto' ? t.theme_auto : theme === 'light' ? t.theme_light : t.theme_dark
+  const here = section(route)
+  const links: [string, string][] = [['situations', t.nav_situations], ['growth', t.nav_growth], ['guides', t.nav_guides]]
   return (
     <header className="hdr">
+      <a className="skip" href="#main">{t.skip}</a>
       <div className="wrap">
-        <a className="logo" href={user && onboarded ? '#home' : '#'} aria-label="We Grow Together">
+        <a className="logo" href={inApp ? '/today' : '/'} aria-label="We Grow Together">
           <Mark />
-          <span><span className="brand"><span className="short">WeGrow</span><span className="full">We Grow Together</span></span><span className="sub">{t.tagline}</span></span>
+          <span className="brand"><span className="short">WeGrow</span><span className="full">We Grow Together</span></span>
         </a>
-        <div className="seg" role="group" aria-label="Язык / Тил">
-          <button aria-pressed={lang === 'ru'} onClick={() => setState({ lang: 'ru' })}>RU</button>
-          <button aria-pressed={lang === 'kg'} onClick={() => setState({ lang: 'kg' })}>KG</button>
+        <nav className="topnav" aria-label={t.nav_main}>
+          {inApp && <a href="/today" aria-current={here === 'today' ? 'page' : undefined}>{t.nav_today}</a>}
+          {links.map(([to, l]) => <a key={to} href={'/' + to} aria-current={here === to ? 'page' : undefined}>{l}</a>)}
+          {inApp && <a href="/family" aria-current={here === 'family' ? 'page' : undefined}>{t.nav_family}</a>}
+        </nav>
+        <div className="hdr-tools">
+          <div className="seg" role="group" aria-label="Язык / Тил">
+            <button aria-pressed={lang === 'ru'} onClick={() => setState({ lang: 'ru' })}>RU</button>
+            <button aria-pressed={lang === 'kg'} onClick={() => setState({ lang: 'kg' })}>KG</button>
+          </div>
+          <button className="icon-btn" onClick={() => setState({ theme: next })} aria-label={label} title={label}>
+            {theme === 'auto' ? <IAuto /> : theme === 'light' ? <ISun /> : <IMoon />}
+          </button>
+          {!inApp && <>
+            {LIVE && <a className="btn btn-soft btn-sm cta-sm" href="/login">{t.nav_login}</a>}
+            <a className="btn btn-primary btn-sm cta-sm" href="/register">{t.hero_cta}</a>
+          </>}
+          <a className="sos-btn" href="/sos">{t.nav_sos}</a>
         </div>
-        <button className="icon-btn" onClick={() => setState({ theme: next })} aria-label={label} title={label}>
-          {theme === 'auto' ? <IAuto /> : theme === 'light' ? <ISun /> : <IMoon />}
-        </button>
-        {user && onboarded
-          ? <a className="btn btn-soft btn-sm cta-sm" href="#home">{t.nav_home}</a>
-          : <>{LIVE && <a className="btn btn-soft btn-sm cta-sm" href="#login">{t.nav_login}</a>}<a className="btn btn-primary btn-sm cta-sm" href="#register">{t.hero_cta}</a></>}
-        <a className="sos-btn" href="#sos">{t.nav_sos}</a>
       </div>
     </header>
+  )
+}
+
+/** Нижнее меню на телефоне — как в приложении. */
+export function TabBar() {
+  const { t } = useT()
+  const route = useRoute()
+  const user = useStore(s => s.user)
+  const onboarded = useStore(s => s.onboarded)
+  const inApp = !!(user && onboarded)
+  const here = section(route)
+  const items: [string, string, ReactNode, boolean][] = [
+    [inApp ? '/today' : '/', t.nav_today, <IHome />, inApp ? here === 'today' : here === ''],
+    ['/situations', t.nav_situations, <IBubble />, here === 'situations'],
+    ['/growth', t.nav_growth, <ISprout />, here === 'growth'],
+    ['/guides', t.nav_guides, <IPhone />, here === 'guides'],
+    [inApp ? '/family' : '/register', t.nav_family, <IFamily />, here === 'family'],
+  ]
+  return (
+    <nav className="tabbar" aria-label={t.nav_main}>
+      {items.map(([to, l, ic, on]) => (
+        <a key={l} href={to} aria-current={on ? 'page' : undefined}>{ic}<span>{l}</span></a>
+      ))}
+    </nav>
   )
 }

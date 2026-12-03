@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Header } from './components/Header'
+import { Header, TabBar } from './components/Header'
 import { Footer } from './components/Footer'
 import { CookieBanner } from './components/CookieBanner'
 import { Landing } from './screens/Landing'
@@ -8,13 +8,17 @@ import { Status } from './screens/Status'
 import { Story } from './screens/Story'
 import { Confirm } from './screens/Confirm'
 import { Picks } from './screens/Picks'
-import { Home } from './screens/Home'
+import { Family } from './screens/Family'
+import { Today } from './screens/Today'
+import { SituationPage, SituationsList } from './screens/Situations'
+import { Growth } from './screens/Growth'
+import { GuidePage, GuidesList } from './screens/Guides'
+import { NotFound } from './screens/NotFound'
 import { ChildForm, PregnancyForm } from './screens/ChildForm'
 import { Privacy, Sos } from './screens/Sos'
 import { useRoute } from './lib/router'
 import { hasConsent, useStore } from './lib/store'
 import { applyTheme } from './lib/theme'
-import { observeReveal } from './lib/reveal'
 import { LIVE, startSync } from './lib/backend'
 
 startSync()
@@ -35,32 +39,39 @@ export default function App() {
     const id = setInterval(f, 60_000) // вечерний режим включается сам в 21:00
     return () => { mq.removeEventListener('change', f); clearInterval(id) }
   }, [theme])
-  useEffect(() => observeReveal(), [])
   useEffect(() => { document.documentElement.lang = lang === 'kg' ? 'ky' : 'ru' }, [lang])
 
-  const needUser = ['status', 'story', 'confirm', 'picks', 'home', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
+  const [sec, param] = route.split('/')
+  const needUser = ['status', 'story', 'confirm', 'picks', 'today', 'family', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
+  const flow = ['register', 'login', 'status', 'story', 'confirm', 'picks', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
   let screen
   if (needUser && !user) screen = <Register />
-  else if (LIVE && user && !agreed && !['', 'sos', 'privacy'].includes(route)) screen = <Register key="finish" finish />
-  else if (route === 'login') screen = user && onboarded ? <Home /> : <Register key="login" login />
-  else if (route === 'register') screen = user ? (onboarded ? <Home /> : <Status />) : <Register />
+  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides'].includes(sec)) screen = <Register key="finish" finish />
+  else if (route === 'login') screen = user && onboarded ? <Today /> : <Register key="login" login />
+  else if (route === 'register') screen = user ? (onboarded ? <Today /> : <Status />) : <Register />
   else if (route === 'status') screen = <Status />
   else if (route === 'story') screen = <Story />
   else if (route === 'confirm') screen = <Confirm />
   else if (route === 'picks') screen = <Picks />
-  else if (route === 'home') screen = <Home />
+  else if (route === 'today' || route === 'home') screen = <Today />
+  else if (route === 'family') screen = <Family />
   else if (route === 'child-new') screen = <ChildForm key="new" />
   else if (route.startsWith('child-')) screen = <ChildForm key={route} id={route.slice(6)} />
   else if (route === 'pregnancy') screen = <PregnancyForm />
   else if (route === 'sos') screen = <Sos />
   else if (route === 'privacy') screen = <Privacy />
-  else screen = <Landing />
+  else if (sec === 'situations') screen = param ? <SituationPage key={param} slug={param} /> : <SituationsList />
+  else if (sec === 'growth') screen = <Growth key={param} param={param} />
+  else if (sec === 'guides') screen = param ? <GuidePage key={param} slug={param} /> : <GuidesList />
+  else if (route === '') screen = <Landing />
+  else screen = <NotFound />
 
   return (
     <>
       <Header />
       {screen}
-      {(route === '' || route === 'sos' || route === 'privacy' || route === 'home') && <Footer />}
+      {!flow && <Footer />}
+      {!flow && <TabBar />}
       <CookieBanner />
     </>
   )

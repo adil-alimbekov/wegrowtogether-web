@@ -12,3 +12,12 @@ export const IKid = () => <svg {...p}><circle cx="12" cy="7" r="3.2" /><path d="
 export const IBelly = () => <svg {...p}><circle cx="12" cy="5.5" r="2.5" /><path d="M10 9.5c-1.5 2-2 4.5-.6 6.6.9 1.4 1.1 3 .6 4.4M14 9.5c2.8.6 4.5 2.8 4.2 5.2-.3 2.4-2.6 3.8-5 3.3" /></svg>
 export const IBoth = () => <svg {...p}><circle cx="8" cy="7" r="2.6" /><path d="M3 20c.5-3.4 2.5-5.3 5-5.3s4.5 1.9 5 5.3" /><path d="M17.5 4.5c-1.6 1.4-2.7 3.6-1 5.6 1.7 2 4.5 1.5 4.8-.6" /><path d="M15.5 14c2 .3 3.6 1.9 4.2 4.5" /></svg>
 export const IShield = () => <svg {...p}><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z" /></svg>
+export const IHome = () => <svg {...p}><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" /></svg>
+export const IBubble = () => <svg {...p}><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z" /><path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .9-1 1.6M12 16.3h.01" /></svg>
+export const ISprout = () => <svg {...p}><path d="M12 21v-9" /><path d="M12 12c0-4 2.7-6.5 7-6.5 0 4.3-2.6 7-7 6.5z" /><path d="M12 14.5C12 11 9.6 9 6 9c0 3.6 2.4 5.8 6 5.5z" /></svg>
+export const IPhone = () => <svg {...p}><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+export const IFamily = () => <svg {...p}><circle cx="8" cy="6.5" r="2.5" /><circle cx="16.5" cy="9" r="2" /><path d="M3.5 20c.4-3.8 2.2-6 4.5-6s4.1 2.2 4.5 6M13 20c.3-3 1.6-4.6 3.5-4.6S19.7 17 20 20" /></svg>
+export const ISearch = () => <svg {...p}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.3-4.3" /></svg>
+export const IX = () => <svg {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>
+export const IArrow = () => <svg {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+export const IQuote = () => <svg {...p}><path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6" /></svg>

@@ -44,7 +44,7 @@ export function Picks() {
           <div className="soft-banner" role="note">
             <b style={{ fontFamily: 'var(--head)', fontSize: 18 }}>{t.medium_title}</b>
             <p className="small" style={{ color: 'var(--ink)' }}>{t.medium_text}</p>
-            <a className="link" href="#sos" style={{ justifySelf: 'start', paddingLeft: 0 }}>{t.sos_open}</a>
+            <a className="link" href="/sos" style={{ justifySelf: 'start', paddingLeft: 0 }}>{t.sos_open}</a>
           </div>
         )}
         <TipCards one />
@@ -63,7 +63,7 @@ export function Picks() {
             </div>
           )}
         </section>
-        <a className="btn btn-ghost btn-block" href="#home">{t.picks_home}</a>
+        <a className="btn btn-ghost btn-block" href="/today">{t.picks_home}</a>
       </div>
     </Flow>
   )

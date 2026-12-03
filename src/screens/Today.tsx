@@ -1,0 +1,79 @@
+import { TipCards } from '../components/TipCards'
+import { MILESTONES, situationsFor } from '../content'
+import { ageInMonths, formatAge, pregnancyInfo, stageOf } from '../lib/age'
+import { AVA } from '../lib/family'
+import { useStore } from '../lib/store'
+import { useT } from '../lib/useT'
+import { fmt } from '../i18n'
+import { useTitle } from '../lib/meta'
+import { IArrow, IPlus } from '../components/icons'
+import { SituationCard, useFamilyStages } from './Situations'
+
+export function Today() {
+  const { t, lang } = useT()
+  const s = useStore(x => x)
+  useTitle(t.nav_today)
+  const stages = useFamilyStages()
+  const p = s.pregnancy && pregnancyInfo({ year: s.pregnancy.dueYear, month: s.pregnancy.dueMonth })
+  const kids = s.children.map((c, i) => {
+    const m = ageInMonths({ year: c.birthYear, month: c.birthMonth })
+    return { c, i, m, y: Math.min(17, Math.floor(m / 12)) }
+  })
+  const asked = stages.flatMap(st => situationsFor(st)).filter((x, i, a) => a.findIndex(y => y.slug === x.slug) === i)
+    .sort((a, b) => (s.feedback['sit:' + a.slug] ? 1 : 0) - (s.feedback['sit:' + b.slug] ? 1 : 0)).slice(0, 4)
+  return (
+    <main id="main" className="page">
+      <div className="wrap">
+        <header className="page-h">
+          <h1>{fmt(t.td_hi, { name: s.user?.name ?? '' })}</h1>
+          <p className="lead">{t.td_lead}</p>
+        </header>
+
+        <div className="kids-row">
+          {kids.map(({ c, i, m }) => (
+            <a key={c.id} className="kid-chip" href={'/growth/' + Math.min(17, Math.floor(m / 12))}>
+              <span className="ava" style={{ background: AVA[i % AVA.length] }}>{c.name.slice(0, 1).toUpperCase()}</span>
+              <span><b>{c.name}</b><span className="small">{formatAge(m, lang)} · {t[`stage_${stageOf(m)}`]}</span></span>
+            </a>
+          ))}
+          {s.pregnancy && p && (
+            <a className="kid-chip" href="/situations?age=prenatal">
+              <span className="ava" style={{ background: 'var(--lilac)' }}>♡</span>
+              <span><b>{t.stage_prenatal}</b><span className="small">{fmt(t.home_week, { w: p.approxWeek, t: p.trimester })}</span></span>
+            </a>
+          )}
+          {!kids.length && <a className="kid-chip add" href="/child-new"><IPlus /><span>{t.td_add_child}</span></a>}
+        </div>
+
+        <section className="today-sec">
+          <h2>{t.td_for_you}</h2>
+          <TipCards more />
+        </section>
+
+        {kids.length > 0 && <section className="today-sec">
+          <h2>{t.td_growth}</h2>
+          <div className="sit-grid">
+            {kids.map(({ c, y }) => {
+              const ms = MILESTONES.find(x => x.age === y)
+              if (!ms) return null
+              return (
+                <a key={c.id} className="sit-card grow-card" href={'/growth/' + y}>
+                  <span className="sit-topic">{c.name} · {formatAge(y * 12, lang)}</span>
+                  <b>{ms.title}</b>
+                  <span className="sit-short">{ms.lead}</span>
+                  <ul>{ms.skills.slice(0, 3).map(sk => <li key={sk.text}>{sk.text}</li>)}</ul>
+                </a>
+              )
+            })}
+          </div>
+        </section>}
+
+        {asked.length > 0 && <section className="today-sec">
+          <h2>{t.td_asked}</h2>
+          <div className="sit-grid">{asked.map(x => <SituationCard key={x.slug} s={x} />)}</div>
+          <a className="more-link" href={'/situations' + (stages.length === 1 ? '?age=' + stages[0] : '')}>{t.td_more}<IArrow /></a>
+        </section>}
+      </div>
+    </main>
+  )
+}

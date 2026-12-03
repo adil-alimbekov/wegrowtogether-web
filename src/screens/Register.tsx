@@ -29,7 +29,7 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
   const [code, setCode] = useState('')
   const [b, setB] = useState(false), [c, setC] = useState(false), [e, setE] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState(() => (location.hash.includes('expired') ? 'expired' : ''))
+  const [err, setErr] = useState(() => (location.search.includes('expired') ? 'expired' : ''))
   const L = lang === 'ru'
     ? { login_t: 'Вход', login_lead: 'Пришлём код на почту, пароль не нужен.', login_btn: 'Войти', sent: 'Письмо отправлено. Нажмите кнопку в письме или введите код, если он там есть. Проверьте и папку «Спам».', expired: 'Ссылка из письма устарела или уже использована. Запросите новую.', fin_t: 'Почти готово', fin_lead: 'Вы вошли. Осталось представиться и отметить согласия.', bad: 'Код не подошёл или устарел. Запросите новый.', fail: 'Не получилось отправить код. Попробуйте через минуту.', have: 'Уже есть профиль? Войти', no: 'Нет профиля? Создать', code_hint: 'Код из письма, 6 цифр.' }
     : { login_t: 'Кирүү', login_lead: 'Почтаңызга код жиберебиз, сырсөз керек эмес.', login_btn: 'Кирүү', sent: 'Кат жөнөтүлдү. Каттагы баскычты басыңыз же код болсо, аны жазыңыз. «Спам» папкасын да текшериңиз.', expired: 'Каттагы шилтеме эскирген же колдонулган. Жаңысын сураңыз.', fin_t: 'Дээрлик даяр', fin_lead: 'Сиз кирдиңиз. Атыңызды жазып, макулдуктарды белгилеңиз.', bad: 'Код туура эмес же эскирген. Жаңысын сураңыз.', fail: 'Код жөнөтүлгөн жок. Бир мүнөттөн кийин аракет кылыңыз.', have: 'Профилиңиз барбы? Кирүү', no: 'Профиль жокпу? Түзүү', code_hint: 'Каттагы 6 сандуу код.' }
@@ -52,16 +52,16 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
     if (finish) {
       setState(s => (s.user ? { user: { ...s.user, name: name.trim() } } : {}))
       giveConsent('B'); giveConsent('C'); if (e) giveConsent('E')
-      go(getState().onboarded ? 'home' : 'status'); return
+      go(getState().onboarded ? 'today' : 'status'); return
     }
     setErr(''); setBusy(true)
     if (LIVE) pending()
     try { await verifyCode({ method, value: contact }, code) } catch { setErr(L.bad); setBusy(false); return }
     setBusy(false)
-    if (login || LIVE) { go(getState().onboarded ? 'home' : 'status'); return }
+    if (login || LIVE) { go(getState().onboarded ? 'today' : 'status'); return }
     setState(s => ({ user: { name: name.trim(), contact: contact.trim(), method, createdAt: s.user?.createdAt ?? new Date().toISOString() } }))
     giveConsent('B'); giveConsent('C'); if (e) giveConsent('E')
-    go(getState().onboarded ? 'home' : 'status')
+    go(getState().onboarded ? 'today' : 'status')
   }
   const switchMethod = (m: 'phone' | 'email') => { setMethod(m); setContact(m === 'phone' ? '+996 ' : ''); setCodeSent(false); setCode('') }
 
@@ -101,7 +101,7 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
         </div>}
         {!login && !(b && c) && <p className="hint">{t.reg_need}</p>}
         <button className="btn btn-primary btn-block" type="submit" disabled={!ready}>{busy ? '…' : login ? L.login_btn : t.reg_next}</button>
-        {LIVE && !finish && <a className="link" style={{ justifySelf: 'center' }} href={login ? '#register' : '#login'}>{login ? L.no : L.have}</a>}
+        {LIVE && !finish && <a className="link" style={{ justifySelf: 'center' }} href={login ? '/register' : '/login'}>{login ? L.no : L.have}</a>}
       </form>
     </Flow>
   )

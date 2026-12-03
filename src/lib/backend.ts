@@ -2,6 +2,7 @@
 // в демо-режиме: всё хранится только в браузере, как раньше.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getState, giveConsent, hasConsent, onChange, resetAll, setState, type Child, type Consent, type State } from './store'
+import { go } from './router'
 import type { ParseResult } from './parser'
 import type { CrisisFlag } from './crisis'
 
@@ -21,7 +22,7 @@ const normPhone = (p: string) => '+' + p.replace(/\D/g, '')
 export async function sendCode(c: Contact) {
   if (!sb) return
   const { error } = c.method === 'email'
-    ? await sb.auth.signInWithOtp({ email: c.value.trim(), options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } })
+    ? await sb.auth.signInWithOtp({ email: c.value.trim(), options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } })
     : await sb.auth.signInWithOtp({ phone: normPhone(c.value), options: { shouldCreateUser: true } })
   if (error) throw error
 }
@@ -65,9 +66,10 @@ export function afterSignIn() {
     }
     const p = navigator.locks ? await navigator.locks.request('wg_pending', apply) : await apply()
     if (!p && !hasConsent(getState(), 'B')) await pullAll()
-    const h = location.hash.slice(1)
-    if (h.includes('access_token') || h.includes('=')) history.replaceState(null, '', location.pathname + location.search)
-    if (['', 'login', 'register'].includes(h) || h.includes('=')) location.hash = getState().onboarded ? 'home' : 'status'
+    const h = location.hash
+    if (h.includes('=')) history.replaceState(null, '', location.pathname + location.search)
+    const path = location.pathname.replace(/^\/+|\/+$/g, '')
+    if (['', 'login', 'register'].includes(path) || h.includes('=')) go(getState().onboarded ? 'today' : 'status', { replace: true })
   })().finally(() => { setTimeout(() => { afterP = null }, 2000) })
   return afterP
 }
@@ -218,7 +220,7 @@ export function startSync() {
     queue = queue.then(() => push(prev, next)).catch(e => console.error(e))
   })
   // Ссылка из письма устарела или уже использована
-  if (/error_code=/.test(location.hash)) { history.replaceState(null, '', location.pathname); location.hash = 'login?expired' }
+  if (/error_code=/.test(location.hash)) history.replaceState(null, '', '/login?expired')
   sb.auth.onAuthStateChange((ev, session) => {
     if (ev === 'SIGNED_IN' && session && !getState().live) setTimeout(() => afterSignIn().catch(e => console.error(e)), 0)
   })

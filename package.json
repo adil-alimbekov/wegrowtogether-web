@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && tsx scripts/prerender.mts",
     "preview": "vite preview",
     "test": "vitest run",
     "dev:api": "tsx --env-file-if-exists=.env.local server/dev.ts",
