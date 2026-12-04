@@ -4,6 +4,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { GUIDES, MILESTONES, SITUATIONS, READY_AT_18 } from '../src/content/index.ts'
 import { ACTIVITIES } from '../src/content/activities.ts'
+import { LIBRARY } from '../src/content/library.ts'
+import { CLUBS } from '../src/content/clubs.ts'
+import { HABITS } from '../src/content/habits.ts'
+import { dict } from '../src/i18n.ts'
+const ru = dict.ru
 
 const SITE = 'https://wegrowtogether-web.vercel.app'
 const dist = new URL('../dist/', import.meta.url).pathname
@@ -43,6 +48,14 @@ for (const g of GUIDES) page('guides/' + g.slug, g.title, g.lead,
   `<h1>${esc(g.title)}</h1><p>${esc(g.lead)}</p>` + g.sections.map(s => `<h2>${esc(s.title)}</h2>${ul(s.steps)}`).join(''))
 page('ideas', 'Чем заняться с ребёнком', 'Идеи без гаджетов на 5–60 минут для детей от рождения до 18 лет: дома, во дворе и в дороге.',
   `<h1>Чем заняться с ребёнком</h1>` + ACTIVITIES.map(a => `<h2>${esc(a.ru.title)}</h2><p>${esc(a.ru.how)}</p>`).join(''))
+page('library', ru.lib_title, ru.lib_lead,
+  `<h1>${esc(ru.lib_title)}</h1>` + LIBRARY.map(b => `<h2>${esc(b.title)}</h2><p>${esc(b.author)}. ${esc(b.why.ru)}</p>`).join(''))
+page('clubs', ru.cl_title, ru.cl_lead,
+  `<h1>${esc(ru.cl_title)}</h1>` + CLUBS.map(c => `<h2>${esc(c.name.ru)}</h2><p>${esc(c.why.ru)}</p>`).join(''))
+page('habits', ru.hb_title, ru.hb_lead,
+  `<h1>${esc(ru.hb_title)}</h1>` + HABITS.map(h => `<h2>${esc(h.title.ru)}</h2><p>${esc(h.how.ru)}</p>`).join(''))
+page('parent-test', ru.pt_title, ru.pt_lead, `<h1>${esc(ru.pt_title)}</h1><p>${esc(ru.pt_lead)}</p>`)
+page('more', ru.more_title, ru.more_lead, `<h1>${esc(ru.more_title)}</h1>`)
 page('sos', 'SOS', 'Номера экстренных служб Кыргызстана и первые шаги, если ребёнок заболел, пропал или в опасности.', '<h1>SOS</h1><p>103 — скорая, 102 — милиция, 101 — пожарная, 112 — служба спасения, 111 — детский телефон доверия.</p>')
 
 writeFileSync(dist + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`)
