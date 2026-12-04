@@ -22,10 +22,10 @@ export function ChildForm({ id }: { id?: string }) {
     if (!ok) return setErr(true)
     upsertChild({ id: existing?.id ?? uid(), name: name.trim(), birthYear: +y, birthMonth: +m, sex: sex === 'male' || sex === 'female' ? sex : undefined, traits: traits.trim() || undefined })
     if (born) { sessionStorage.removeItem('wgt.born'); setState({ pregnancy: undefined }) }
-    go('home')
+    go('family')
   }
   return (
-    <Flow step={1} total={1} back="home">
+    <Flow step={1} total={1} back="family">
       <h1>{existing ? t.ch_title_edit : t.ch_title_new}</h1>
       {existing && y && m && <p className="lead">{formatAge(ageInMonths({ year: +y, month: +m }), lang)} · {t[`stage_${stageOf(ageInMonths({ year: +y, month: +m }))}`]}</p>}
       <div className="panel stack" style={{ marginTop: 20 }}>
@@ -46,7 +46,7 @@ export function ChildForm({ id }: { id?: string }) {
         </label>
         {err && !ok && <p className="err">{t.ch_err}</p>}
         <button className="btn btn-primary btn-block" onClick={save}>{t.ch_save}</button>
-        {existing && <button className="link" style={{ color: 'var(--sos)' }} onClick={() => { removeChild(existing.id); go('home') }}>{t.home_delete}</button>}
+        {existing && <button className="link" style={{ color: 'var(--sos)' }} onClick={() => { removeChild(existing.id); go('family') }}>{t.home_delete}</button>}
       </div>
     </Flow>
   )
@@ -63,10 +63,10 @@ export function PregnancyForm() {
   function save() {
     if (!ok) return setErr(true)
     setState({ pregnancy: { dueMonth: +m, dueYear: +y, firstChild: first === '' ? undefined : first === 'yes' } })
-    go('home')
+    go('family')
   }
   return (
-    <Flow step={1} total={1} back="home">
+    <Flow step={1} total={1} back="family">
       <h1>{t.pg_title}</h1>
       <div className="panel stack" style={{ marginTop: 20 }}>
         <div className="field"><span>{t.pg_due}</span>
@@ -78,7 +78,7 @@ export function PregnancyForm() {
         </div>
         {err && <p className="err">{t.pg_err}</p>}
         <button className="btn btn-primary btn-block" onClick={save}>{t.ch_save}</button>
-        {p && <button className="link" style={{ color: 'var(--sos)' }} onClick={() => { setState({ pregnancy: undefined }); go('home') }}>{t.home_delete}</button>}
+        {p && <button className="link" style={{ color: 'var(--sos)' }} onClick={() => { setState({ pregnancy: undefined }); go('family') }}>{t.home_delete}</button>}
       </div>
     </Flow>
   )

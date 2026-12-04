@@ -9,6 +9,9 @@ export type ConsentType = 'A' | 'B' | 'C' | 'D' | 'E'
 export interface Consent { type: ConsentType; version: string; lang: Lang; at: string; withdrawnAt?: string }
 export interface Child { id: string; name: string; birthYear: number; birthMonth: number; sex?: 'male' | 'female'; traits?: string }
 export interface Pregnancy { dueYear: number; dueMonth: number; firstChild?: boolean }
+export type EventKind = 'birthday' | 'activity' | 'doctor' | 'school' | 'family' | 'other'
+export interface FamilyEvent { id: string; title: string; day: string; time?: string; kind: EventKind; repeat: 'none' | 'weekly' | 'yearly'; childId?: string; note?: string }
+export interface TimeEntry { minutes: number; what: string[] }
 export type FamilyStatus = 'child' | 'expecting' | 'both'
 
 export interface State {
@@ -23,6 +26,8 @@ export interface State {
   profile: { concerns: { text: string; category: Concern }[]; weekdayMin?: number; weekendMin?: number; screenMin?: number; caregivers: string[]; goals: string[]; missing: string[]; snoozedUntil?: string }
   onboarded: boolean
   feedback: Record<string, 'useful' | 'done' | 'hide'>
+  events: FamilyEvent[]
+  timeLog: Record<string, TimeEntry> // ключ — YYYY-MM-DD
   live?: boolean // вошёл через сервер (Supabase)
 }
 
@@ -32,7 +37,7 @@ const CONSENT_VERSION = '2026-11-draft'
 function browserLang(): Lang {
   try { return /^(ky|kg)/i.test(navigator.language) ? 'kg' : 'ru' } catch { return 'ru' }
 }
-const initial = (): State => ({ lang: browserLang(), theme: 'auto', consents: [], children: [], profile: { concerns: [], caregivers: [], goals: [], missing: [] }, onboarded: false, feedback: {} })
+const initial = (): State => ({ lang: browserLang(), theme: 'auto', consents: [], children: [], profile: { concerns: [], caregivers: [], goals: [], missing: [] }, onboarded: false, feedback: {}, events: [], timeLog: {} })
 
 function load(): State {
   try {
@@ -82,4 +87,12 @@ export function resetAll() {
 }
 export function setFeedback(id: string, kind: 'useful' | 'done' | 'hide' | null) {
   setState(s => { const fb = { ...s.feedback }; if (kind) fb[id] = kind; else delete fb[id]; return { feedback: fb } })
+}
+
+export function upsertEvent(e: FamilyEvent) {
+  setState(s => ({ events: s.events.some(x => x.id === e.id) ? s.events.map(x => (x.id === e.id ? e : x)) : [...s.events, e] }))
+}
+export function removeEvent(id: string) { setState(s => ({ events: s.events.filter(e => e.id !== id) })) }
+export function logTime(day: string, entry: TimeEntry | null) {
+  setState(s => { const tl = { ...s.timeLog }; if (entry) tl[day] = entry; else delete tl[day]; return { timeLog: tl } })
 }

@@ -1,0 +1,49 @@
+// После сборки: отдельный index.html для каждой публичной страницы с правильными
+// заголовком, описанием и текстом материала — для поисковиков и превью в мессенджерах.
+// React при загрузке заменяет этот текст живым интерфейсом.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { GUIDES, MILESTONES, SITUATIONS, READY_AT_18 } from '../src/content/index.ts'
+import { ACTIVITIES } from '../src/content/activities.ts'
+
+const SITE = 'https://wegrowtogether-web.vercel.app'
+const dist = new URL('../dist/', import.meta.url).pathname
+const tpl = readFileSync(dist + 'index.html', 'utf8')
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const ul = (xs: string[]) => '<ul>' + xs.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
+
+function page(path: string, title: string, desc: string, body: string) {
+  const full = `${title} — We Grow Together`
+  let html = tpl
+    .replace(/<title>.*?<\/title>/, `<title>${esc(full)}</title>`)
+    .replace(/<meta name="description" content=".*?" \/>/, `<meta name="description" content="${esc(desc)}" />`)
+    .replace(/<meta property="og:title" content=".*?" \/>/, `<meta property="og:title" content="${esc(full)}" />`)
+    .replace(/<meta property="og:description" content=".*?" \/>/, `<meta property="og:description" content="${esc(desc)}" />`)
+    .replace('</head>', `<link rel="canonical" href="${SITE}/${path}" />\n</head>`)
+    .replace('<div id="root"></div>', `<div id="root"><main style="max-width:760px;margin:0 auto;padding:24px;font-family:system-ui">${body}</main></div>`)
+  mkdirSync(dist + path, { recursive: true })
+  writeFileSync(dist + path + '/index.html', html)
+  urls.push(path)
+}
+const urls: string[] = ['']
+
+page('situations', 'Что делать, если…', 'Короткие разборы частых ситуаций с детьми: почему так бывает, что сделать сейчас и что сказать.',
+  `<h1>Что делать, если…</h1>` + ul(SITUATIONS.map(s => s.title)))
+for (const s of SITUATIONS) page('situations/' + s.slug, s.title, s.short,
+  `<h1>${esc(s.title)}</h1><p>${esc(s.short)}</p><h2>Почему так бывает</h2><p>${esc(s.why)}</p><h2>Что сделать сейчас</h2>${ul(s.now)}<h2>Что можно сказать</h2>${ul(s.say)}<h2>Чего лучше не делать</h2>${ul(s.avoid)}<h2>Чтобы повторялось реже</h2>${ul(s.later)}` + (s.specialist ? `<h2>Когда обратиться к специалисту</h2><p>${esc(s.specialist)}</p>` : ''))
+for (const m of MILESTONES) {
+  const label = m.age === 0 ? 'первый год' : `${m.age} ${m.age % 10 === 1 && m.age !== 11 ? 'год' : [2, 3, 4].includes(m.age % 10) && ![12, 13, 14].includes(m.age) ? 'года' : 'лет'}`
+  page('growth/' + m.age, `Чему учится ребёнок: ${label}`, m.lead,
+    `<h1>${esc(m.title)}</h1><p>${esc(m.lead)}</p>${ul(m.skills.map(s => s.text))}<h2>Как помочь</h2>${ul(m.parent)}`)
+}
+page('growth/18', 'Готов к самостоятельной жизни в 18', 'Чек-лист навыков, которые стоит освоить к 18 годам: деньги, быт, здоровье, безопасность, отношения.',
+  `<h1>Готов к самостоятельной жизни в 18</h1>` + READY_AT_18.map(a => `<h2>${esc(a.area)}</h2>${ul(a.items)}`).join(''))
+page('guides', 'Гаджеты и безопасность', 'Пошаговые инструкции: Экранное время на iPhone, Family Link на Android, YouTube Kids, соцсети подростка.',
+  `<h1>Гаджеты и безопасность</h1>` + ul(GUIDES.map(g => g.title)))
+for (const g of GUIDES) page('guides/' + g.slug, g.title, g.lead,
+  `<h1>${esc(g.title)}</h1><p>${esc(g.lead)}</p>` + g.sections.map(s => `<h2>${esc(s.title)}</h2>${ul(s.steps)}`).join(''))
+page('ideas', 'Чем заняться с ребёнком', 'Идеи без гаджетов на 5–60 минут для детей от рождения до 18 лет: дома, во дворе и в дороге.',
+  `<h1>Чем заняться с ребёнком</h1>` + ACTIVITIES.map(a => `<h2>${esc(a.ru.title)}</h2><p>${esc(a.ru.how)}</p>`).join(''))
+page('sos', 'SOS', 'Номера экстренных служб Кыргызстана и первые шаги, если ребёнок заболел, пропал или в опасности.', '<h1>SOS</h1><p>103 — скорая, 102 — милиция, 101 — пожарная, 112 — служба спасения, 111 — детский телефон доверия.</p>')
+
+writeFileSync(dist + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`)
+console.log(`prerender: ${urls.length} страниц`)

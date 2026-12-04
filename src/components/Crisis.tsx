@@ -20,7 +20,7 @@ export function CrisisScreen({ flag, onContinue }: { flag: CrisisFlag; onContinu
         <p style={{ fontSize: 19, fontWeight: 500 }}>{t[key] as string}</p>
         <div className="quote">«{flag.evidence}»</div>
         <Numbers only={NUMS[flag.type]} />
-        <a className="btn btn-ghost btn-block" href="#sos" onClick={onContinue}>{t.sos_open}</a>
+        <a className="btn btn-ghost btn-block" href="/sos" onClick={onContinue}>{t.sos_open}</a>
         <button className="btn btn-soft btn-block" disabled={s > 0} onClick={onContinue}>
           {s > 0 ? t.crisis_wait.replace('{s}', String(s)) : t.crisis_cont}
         </button>

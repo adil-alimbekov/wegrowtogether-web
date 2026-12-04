@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TipCards } from '../components/TipCards'
+import { useTitle } from '../lib/meta'
 import { IBelly, INext, IPlus } from '../components/icons'
 import { ageInMonths, formatAge, pregnancyInfo, stageOf } from '../lib/age'
 import { AVA } from '../lib/family'
@@ -8,30 +8,30 @@ import { useStore, withdrawConsent, type ConsentType } from '../lib/store'
 import { LIVE, deleteAccount, signOut } from '../lib/backend'
 import { useT } from '../lib/useT'
 
-export function Home() {
+export function Family() {
   const { t, lang } = useT()
   const s = useStore(x => x)
+  useTitle(t.fam_title)
   const [confirm, setConfirm] = useState(false)
   const [hideBorn, setHideBorn] = useState(false)
   const p = s.pregnancy && pregnancyInfo({ year: s.pregnancy.dueYear, month: s.pregnancy.dueMonth })
   const consentName: Record<ConsentType, string> = { A: 'Cookies', B: t.cons_B_s, C: t.cons_C_s, D: t.cons_D_title, E: t.cons_E_s }
 
   return (
-    <main className="flow">
+    <main id="main" className="page">
       <div className="wrap">
-        <h1 style={{ fontSize: 'clamp(28px,7vw,40px)' }}>{t.home_hi.replace('{name}', s.user?.name ?? '')}</h1>
-        <p className="lead" style={{ color: 'var(--mute)', marginTop: 8 }}>{t.home_lead}</p>
+        <header className="page-h"><h1>{t.fam_title}</h1><p className="lead">{t.fam_lead}</p></header>
 
-        <div className="home-grid" style={{ marginTop: 24 }}>
+        <div className="home-grid">
           <section>
             <div className="section-h"><h2>{t.home_children}</h2>
-              <a className="btn btn-soft btn-sm" href="#child-new"><IPlus />{t.home_add}</a></div>
+              <a className="btn btn-soft btn-sm" href="/child-new"><IPlus />{t.home_add}</a></div>
             <div className="stack" style={{ gap: 10 }}>
               {s.children.length === 0 && <div className="empty">{t.home_add}…</div>}
               {s.children.map((c, i) => {
                 const m = ageInMonths({ year: c.birthYear, month: c.birthMonth })
                 return (
-                  <a className="kid" key={c.id} href={'#child-' + c.id}>
+                  <a className="kid" key={c.id} href={'/child-' + c.id}>
                     <span className="ava" style={{ background: AVA[i % AVA.length] }}>{c.name.slice(0, 1).toUpperCase()}</span>
                     <span><b>{c.name}</b><span className="age">{formatAge(m, lang)}</span>
                       <span className="small"> · {t[`stage_${stageOf(m)}`]}</span></span>
@@ -44,12 +44,12 @@ export function Home() {
 
           <section>
             <div className="section-h"><h2>{t.home_expect}</h2>
-              {!s.pregnancy && <a className="btn btn-soft btn-sm" href="#pregnancy"><IPlus />{t.home_add_expect}</a>}</div>
+              {!s.pregnancy && <a className="btn btn-soft btn-sm" href="/pregnancy"><IPlus />{t.home_add_expect}</a>}</div>
             {s.pregnancy && p ? (
               <div className="preg">
                 <div className="row" style={{ justifyContent: 'space-between' }}>
                   <span style={{ width: 36, height: 36 }}><IBelly /></span>
-                  <a className="btn btn-ghost btn-sm" href="#pregnancy">{t.home_edit}</a>
+                  <a className="btn btn-ghost btn-sm" href="/pregnancy">{t.home_edit}</a>
                 </div>
                 {p.overdue && !hideBorn ? (
                   <div className="stack" style={{ gap: 10 }}>
@@ -70,12 +70,8 @@ export function Home() {
             ) : <div className="empty">{t.f_prenatal}</div>}
           </section>
 
-          <section className="full">
-            <div className="section-h"><h2>{t.home_today}</h2></div>
-            <TipCards more />
-          </section>
-
           <section className="full panel stack" style={{ gap: 10 }}>
+            <h2 style={{ fontSize: 22 }}>{t.fam_account}</h2>
             <h3>{t.home_consents}</h3>
             <div className="cons-list">
               {s.consents.map(c => (
