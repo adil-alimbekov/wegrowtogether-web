@@ -23,3 +23,7 @@ export const IArrow = () => <svg {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 export const IQuote = () => <svg {...p}><path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6" /></svg>
 export const ICal = () => <svg {...p}><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
 export const IGrow = () => <svg {...p}><path d="M4 20h16" /><path d="M7 20v-5M12 20V9M17 20V4" /></svg>
+export const IMore = () => <svg {...p}><rect x="4" y="4" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" /></svg>
+export const IBook = () => <svg {...p}><path d="M4 5.5C6.5 4.5 9.5 4.6 12 6.5c2.5-1.9 5.5-2 8-1V19c-2.5-1-5.5-.9-8 1-2.5-1.9-5.5-2-8-1z" /><path d="M12 6.5V20" /></svg>
+export const IIdea = () => <svg {...p}><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" /></svg>
+export const IHeart = () => <svg {...p}><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /></svg>

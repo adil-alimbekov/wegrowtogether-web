@@ -70,3 +70,46 @@ export interface Activity {
   ru: { title: string; how: string }  // how: 1–3 предложения, что делать и что это развивает
   kg: { title: string; how: string }
 }
+
+type Loc = { ru: string; kg: string }
+
+/** Книга или материал эксперта. Только реально существующие издания. */
+export interface Book {
+  id: string
+  title: string            // название как издано на русском (или оригинал, если перевода нет)
+  author: string
+  year?: number
+  stages: Stage[]
+  topic: Topic
+  why: Loc                 // 1–2 предложения: чем полезна родителю
+  kind: 'book' | 'site' | 'video'
+  url?: string             // официальная страница (для site/video)
+}
+
+/** Кружок или секция: для какого характера и интересов подходит. */
+export interface Club {
+  id: string
+  name: Loc
+  minAge: number
+  traits: ClubTrait[]      // какие черты/интересы ребёнка подходят
+  why: Loc                 // что развивает, 1–2 предложения
+  ask: Loc                 // как спросить мнение ребёнка, одна фраза
+}
+export type ClubTrait = 'active' | 'calm' | 'creative' | 'social' | 'shy' | 'logic' | 'music' | 'nature' | 'team' | 'solo' | 'competitive' | 'hands'
+
+/** Семейная привычка или правило. */
+export interface Habit {
+  id: string
+  stages: Stage[]
+  kind: 'habit' | 'rule' | 'ritual'
+  title: Loc
+  how: Loc                 // как ввести, 1–2 предложения
+}
+
+/** Вопрос теста «под вас» (детство и опыт родителя). Без LLM, баллы по шкалам. */
+export interface ParentQ {
+  id: string
+  text: Loc
+  scale: 'warmth' | 'control' | 'stress' | 'repair' | 'support'
+  reverse?: boolean        // если согласие означает меньше по шкале
+}
