@@ -29,3 +29,4 @@ alter table public.time_log enable row level security;
 create policy "events: family" on public.family_events for all to authenticated using (public.is_member(family_id)) with check (public.is_member(family_id));
 create policy "time: own" on public.time_log for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 grant select, insert, update, delete on public.family_events, public.time_log to authenticated;
+revoke all on public.family_events, public.time_log from anon;
