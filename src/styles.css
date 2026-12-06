@@ -607,3 +607,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sosband .muted { color: color-mix(in srgb, var(--ink) 78%, var(--sos-soft)); }
 @media (min-width: 720px) { .only-m { display: none !important; } }
 #clubs-found { scroll-margin-top: 80px; }
+.adults { display: grid; gap: 10px; }
+@media (min-width: 720px) { .adults { grid-template-columns: 1fr 1fr; } }
+button.more-item { border: 0; width: 100%; text-align: left; font: inherit; cursor: pointer; }
+.big-ic { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 20px; background: var(--coral-soft); color: var(--coral-t); }
+.big-ic svg { width: 32px; height: 32px; }

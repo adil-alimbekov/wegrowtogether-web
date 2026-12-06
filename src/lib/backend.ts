@@ -68,6 +68,11 @@ export function afterSignIn() {
     if (!p && !hasConsent(getState(), 'B')) await pullAll()
     const h = location.hash
     if (h.includes('=')) history.replaceState(null, '', location.pathname + location.search)
+    const join = pendingJoin.get()
+    if (join) {
+      try { await acceptInvite(join); go('today', { replace: true }) } catch { go('join/' + join, { replace: true }) }
+      return
+    }
     const path = location.pathname.replace(/^\/+|\/+$/g, '')
     if (['', 'login', 'register'].includes(path) || h.includes('=')) go(getState().onboarded ? 'today' : 'status', { replace: true })
   })().finally(() => { setTimeout(() => { afterP = null }, 2000) })
@@ -255,4 +260,47 @@ export async function sendBetaFeedback(f: BetaFeedback): Promise<boolean> {
   }
   const { error } = await sb.from('beta_feedback').insert(row)
   return !error
+}
+
+// ——— «Семья вместе»: приглашение взрослых по ссылке ———
+export type Member = { userId: string; name: string; role: 'parent' | 'caregiver'; isMe: boolean; since: string }
+const JOIN = 'wg_join'
+export const pendingJoin = { get: () => localStorage.getItem(JOIN), set: (c: string | null) => (c ? localStorage.setItem(JOIN, c) : localStorage.removeItem(JOIN)) }
+
+export async function familyMembers(): Promise<Member[]> {
+  if (!sb) return []
+  const { data, error } = await sb.rpc('my_family_members')
+  if (error) return []
+  return (data ?? []).map((m: { user_id: string; name: string; role: Member['role']; is_me: boolean; since: string }) => ({ userId: m.user_id, name: m.name, role: m.role, isMe: m.is_me, since: m.since }))
+}
+export async function createInvite(role: Member['role']): Promise<string> {
+  if (!sb) throw new Error('offline')
+  const { data, error } = await sb.rpc('create_family_invite', { p_role: role })
+  if (error) throw new Error(error.message)
+  return data as string
+}
+export async function peekInvite(code: string): Promise<{ inviter: string; role: Member['role']; valid: boolean } | null> {
+  if (!sb) return null
+  const { data, error } = await sb.rpc('peek_family_invite', { p_code: code })
+  if (error || !data?.length) return null
+  return data[0]
+}
+/** Принять приглашение и загрузить общую семью. Ошибка: invite_invalid | invite_used | own_family_has_data | другое. */
+export async function acceptInvite(code: string): Promise<void> {
+  if (!sb) throw new Error('offline')
+  const { error } = await sb.rpc('accept_family_invite', { p_code: code })
+  if (error) {
+    const m = ['invite_invalid', 'invite_used', 'own_family_has_data'].find(k => error.message.includes(k))
+    throw new Error(m ?? 'error')
+  }
+  pendingJoin.set(null)
+  await pullAll()
+  if (!getState().onboarded) setState({ onboarded: true }) // у общей семьи уже есть профиль детей
+}
+export async function leaveFamily() {
+  if (!sb) return
+  const { error } = await sb.rpc('leave_family')
+  if (error) throw new Error(error.message.includes('last_member') ? 'last_member' : 'error')
+  familyId = null
+  await pullAll()
 }

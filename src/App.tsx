@@ -19,6 +19,7 @@ import { Ideas } from './screens/Ideas'
 import { Library, Clubs, Habits, More } from './screens/Extras'
 import { ParentTest } from './screens/ParentTest'
 import { Feedback } from './screens/Feedback'
+import { Join } from './screens/FamilyShare'
 import { ChildForm, PregnancyForm } from './screens/ChildForm'
 import { Privacy, Sos } from './screens/Sos'
 import { useRoute } from './lib/router'
@@ -51,7 +52,7 @@ export default function App() {
   const flow = ['register', 'login', 'status', 'story', 'confirm', 'picks', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
   let screen
   if (needUser && !user) screen = <Register />
-  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test'].includes(sec)) screen = <Register key="finish" finish />
+  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test', 'join'].includes(sec)) screen = <Register key="finish" finish />
   else if (route === 'login') screen = user && onboarded ? <Today /> : <Register key="login" login />
   else if (route === 'register') screen = user ? (onboarded ? <Today /> : <Status />) : <Register />
   else if (route === 'status') screen = <Status />
@@ -68,6 +69,7 @@ export default function App() {
   else if (route === 'parent-test') screen = <ParentTest />
   else if (route === 'more') screen = <More />
   else if (route === 'feedback') screen = <Feedback />
+  else if (sec === 'join' && param) screen = <Join key={param} code={param} />
   else if (route === 'child-new') screen = <ChildForm key="new" />
   else if (route.startsWith('child-')) screen = <ChildForm key={route} id={route.slice(6)} />
   else if (route === 'pregnancy') screen = <PregnancyForm />
