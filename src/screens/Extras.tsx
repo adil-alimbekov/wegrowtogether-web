@@ -10,8 +10,9 @@ import { setFeedback, useStore } from '../lib/store'
 import { useT } from '../lib/useT'
 import { fmt } from '../i18n'
 import { useTitle } from '../lib/meta'
-import { IArrow, IBook, ICal, IFamily, IPhone, IShield, IIdea, IGrow, IHome, ICheck, IHeart } from '../components/icons'
+import { IArrow, IBubble, IBook, ICal, IFamily, IPhone, IShield, IIdea, IGrow, IHome, ICheck, IHeart } from '../components/icons'
 import { useFamilyStages } from './Situations'
+import { InstallCard } from './Feedback'
 
 function StageChips({ value, onChange }: { value: Stage | 'all'; onChange: (s: Stage | 'all') => void }) {
   const { t } = useT()
@@ -68,7 +69,7 @@ export function Library() {
 const TRAITS: ClubTrait[] = ['active', 'calm', 'creative', 'social', 'shy', 'logic', 'music', 'nature', 'team', 'solo', 'competitive', 'hands']
 // Подсказки из описания характера ребёнка (поле «Характер и интересы»).
 const HINTS: [ClubTrait, RegExp][] = [
-  ['active', /актив|подвиж|энерг|бега|шамдаг/i], ['calm', /спокой|тих|токто/i], ['creative', /рису|творч|фантаз|чыгармач|сүрөт/i],
+  ['active', /актив|подвиж|энерг|бега|шамдаг/i], ['calm', /спокой|тих|токто/i], ['creative', /рис[уоа]|творч|фантаз|чыгармач|сүрөт/i],
   ['social', /общит|друз|баарлаш/i], ['shy', /стесн|застенч|уялчаак/i], ['logic', /счита|логик|математ|конструкт|лего|эсепт/i],
   ['music', /музык|поёт|пое|танц|ыр/i], ['nature', /живот|природ|жаратылыш|жаныбар/i], ['competitive', /проигр|соревн|побежд|атаандаш/i], ['hands', /руками|мастер|лепит|колу/i],
 ]
@@ -77,6 +78,7 @@ export function Clubs() {
   const { t, lang } = useT()
   useTitle(t.cl_title, t.cl_lead)
   const kids = useStore(s => s.children)
+  const inApp = useStore(s => !!(s.user && s.onboarded))
   const [kid, setKid] = useState(kids[0]?.id ?? '')
   const child = kids.find(k => k.id === kid)
   const childAge = child ? Math.floor(ageInMonths({ year: child.birthYear, month: child.birthMonth }) / 12) : undefined
@@ -106,9 +108,11 @@ export function Clubs() {
           <div className="field"><span>{t.cl_traits}</span>
             <div className="chips">{TRAITS.map(tr => <button key={tr} className="chip chip-sm" aria-pressed={traits.includes(tr)} onClick={() => toggle(tr)}>{t[`tr_${tr}`]}</button>)}</div>
           </div>
+          {list.length > 0 && <a className="btn btn-primary only-m" href="#clubs-found" onClick={e => { e.preventDefault(); document.getElementById('clubs-found')?.scrollIntoView({ behavior: 'smooth' }) }}>{fmt(t.cl_show, { n: list.length })}</a>}
         </div>
+        {list.length > 0 && <p className="small" id="clubs-found" style={{ marginTop: 18, fontWeight: 600 }}>{fmt(t.cl_found, { n: list.length })}</p>}
         {list.length ? (
-          <div className="sit-grid" style={{ marginTop: 18 }}>
+          <div className="sit-grid" style={{ marginTop: 10 }}>
             {list.map(({ c, n }) => (
               <article key={c.id} className="sit-card" style={{ ['--c' as string]: n >= 2 ? 'var(--sage)' : 'var(--sky)' }}>
                 <div className="row" style={{ gap: 6 }}>
@@ -118,6 +122,7 @@ export function Clubs() {
                 <b>{c.name[lang]}</b>
                 <span className="sit-short">{c.why[lang]}</span>
                 <p className="ask"><span>{t.cl_ask}:</span> {c.ask[lang]}</p>
+                {inApp && <a className="more-link" href={'/calendar?new=' + encodeURIComponent(t.cl_trial + ': ' + c.name[lang]) + (kid ? '&child=' + kid : '')}>{t.cl_try}<IArrow /></a>}
               </article>
             ))}
           </div>
@@ -173,12 +178,14 @@ export function More() {
     ['/library', t.lib_title, <IBook />, t.lib_lead],
     ['/parent-test', t.pt_title, <IHeart />, t.pt_lead],
     ['/sos', 'SOS', <IShield />, t.sos_band_lead],
+    ['/feedback?from=/more', t.fb_link, <IBubble />, t.fb_lead],
   ]
   return (
     <main id="main" className="page">
       <div className="wrap">
         <header className="page-h"><h1>{t.more_title}</h1></header>
         <div className="more-list">
+          <InstallCard />
           {items.map(([to, title, ic, d]) => (
             <a key={to} href={to} className="more-item"><span className="b-ic">{ic}</span><span><b>{title}</b><span className="small">{d}</span></span><IArrow /></a>
           ))}

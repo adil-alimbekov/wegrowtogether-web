@@ -244,3 +244,15 @@ export function startSync() {
 }
 export const waitSync = () => queue
 export { getState }
+
+export type BetaFeedback = { kind: 'bug' | 'idea' | 'like' | 'content'; message: string; page?: string; contact?: string; lang: 'ru' | 'kg' }
+/** Отзыв тестера. Без сервера (демо) — копится в браузере, чтобы не потерять. */
+export async function sendBetaFeedback(f: BetaFeedback): Promise<boolean> {
+  const row = { ...f, device: navigator.userAgent.slice(0, 300) }
+  if (!sb) {
+    const q = JSON.parse(localStorage.getItem('wgt.beta') || '[]'); q.push({ ...row, at: new Date().toISOString() })
+    localStorage.setItem('wgt.beta', JSON.stringify(q)); return true
+  }
+  const { error } = await sb.from('beta_feedback').insert(row)
+  return !error
+}

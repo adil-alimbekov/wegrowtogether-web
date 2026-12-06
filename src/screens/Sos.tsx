@@ -4,7 +4,7 @@ export function Sos() {
   const { t } = useT()
   const blocks: [string, string[]][] = [[t.sos_sick_t, t.sos_sick], [t.sos_lost_t, t.sos_lost], [t.sos_hurt_t, t.sos_hurt], [t.sos_parent_t, t.sos_parent]]
   return (
-    <main className="flow">
+    <main id="main" className="flow">
       <div className="wrap narrow stack">
         <h1 className="sos-h">{t.sos_title}</h1>
         <p style={{ fontSize: 18, fontWeight: 500 }}>{t.sos_lead}</p>
@@ -24,7 +24,7 @@ export function Sos() {
 export function Privacy() {
   const { t, lang } = useT()
   return (
-    <main className="flow">
+    <main id="main" className="flow">
       <div className="wrap narrow stack">
         <h1>{t.privacy_title}</h1>
         <p className="note warm">{t.privacy_draft}</p>

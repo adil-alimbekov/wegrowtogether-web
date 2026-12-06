@@ -12,7 +12,7 @@ export function Footer() {
           <p className="tiny">© 2026 We Grow Together · {LIVE ? '' : t.footer_demo}{lang === 'kg' ? ' ' + t.footer_draft : ''}</p>
         </div>
         <nav className="ftr-links" aria-label="Документы">
-          <a href="/privacy">{t.footer_privacy}</a><a href="/privacy">{t.footer_cookies}</a><a href="/privacy">{t.footer_terms}</a><a href="/sos">SOS</a>
+          <a href="/privacy">{t.footer_privacy}</a><a href="/privacy">{t.footer_cookies}</a><a href="/privacy">{t.footer_terms}</a><a href="/sos">SOS</a><a href={'/feedback?from=' + encodeURIComponent(location.pathname)}>{t.fb_link}</a>
         </nav>
       </div>
     </footer>
