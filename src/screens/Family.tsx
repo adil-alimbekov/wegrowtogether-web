@@ -7,6 +7,7 @@ import { go } from '../lib/router'
 import { useStore, withdrawConsent, type ConsentType } from '../lib/store'
 import { LIVE, deleteAccount, signOut } from '../lib/backend'
 import { useT } from '../lib/useT'
+import { FamilyAdults } from './FamilyShare'
 
 export function Family() {
   const { t, lang } = useT()
@@ -69,6 +70,8 @@ export function Family() {
               </div>
             ) : <div className="empty">{t.f_prenatal}</div>}
           </section>
+
+          <FamilyAdults />
 
           <section className="full panel stack" style={{ gap: 10 }}>
             <h2 style={{ fontSize: 22 }}>{t.fam_account}</h2>
