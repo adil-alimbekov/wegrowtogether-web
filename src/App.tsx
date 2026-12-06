@@ -16,6 +16,8 @@ import { GuidePage, GuidesList } from './screens/Guides'
 import { NotFound } from './screens/NotFound'
 import { Calendar } from './screens/Calendar'
 import { Ideas } from './screens/Ideas'
+import { Library, Clubs, Habits, More } from './screens/Extras'
+import { ParentTest } from './screens/ParentTest'
 import { ChildForm, PregnancyForm } from './screens/ChildForm'
 import { Privacy, Sos } from './screens/Sos'
 import { useRoute } from './lib/router'
@@ -48,7 +50,7 @@ export default function App() {
   const flow = ['register', 'login', 'status', 'story', 'confirm', 'picks', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
   let screen
   if (needUser && !user) screen = <Register />
-  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides'].includes(sec)) screen = <Register key="finish" finish />
+  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more'].includes(sec)) screen = <Register key="finish" finish />
   else if (route === 'login') screen = user && onboarded ? <Today /> : <Register key="login" login />
   else if (route === 'register') screen = user ? (onboarded ? <Today /> : <Status />) : <Register />
   else if (route === 'status') screen = <Status />
@@ -59,6 +61,11 @@ export default function App() {
   else if (route === 'family') screen = <Family />
   else if (route === 'calendar') screen = <Calendar />
   else if (route === 'ideas') screen = <Ideas />
+  else if (route === 'library') screen = <Library />
+  else if (route === 'clubs') screen = <Clubs />
+  else if (route === 'habits') screen = <Habits />
+  else if (route === 'parent-test') screen = <ParentTest />
+  else if (route === 'more') screen = <More />
   else if (route === 'child-new') screen = <ChildForm key="new" />
   else if (route.startsWith('child-')) screen = <ChildForm key={route} id={route.slice(6)} />
   else if (route === 'pregnancy') screen = <PregnancyForm />

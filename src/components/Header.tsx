@@ -4,7 +4,7 @@ import { useT } from '../lib/useT'
 import { useRoute } from '../lib/router'
 import { Mark } from './Logo'
 import { LIVE } from '../lib/backend'
-import { IAuto, IBubble, IFamily, IHome, IMoon, IPhone, ISprout, ISun, ICal } from './icons'
+import { IAuto, IBubble, IHome, IMoon, ISprout, ISun, ICal, IMore, IIdea } from './icons'
 
 const section = (route: string) => route.split('/')[0]
 
@@ -32,6 +32,7 @@ export function Header() {
           {links.map(([to, l]) => <a key={to} href={'/' + to} aria-current={here === to ? 'page' : undefined}>{l}</a>)}
           {inApp && <a href="/calendar" aria-current={here === 'calendar' ? 'page' : undefined}>{t.nav_calendar}</a>}
           {inApp && <a href="/family" aria-current={here === 'family' ? 'page' : undefined}>{t.nav_family}</a>}
+          <a href="/more" aria-current={['more', 'library', 'clubs', 'habits', 'parent-test'].includes(here) ? 'page' : undefined}>{t.nav_more}</a>
         </nav>
         <div className="hdr-tools">
           <div className="seg" role="group" aria-label="Язык / Тил">
@@ -52,6 +53,8 @@ export function Header() {
   )
 }
 
+const MORE = ['more', 'family', 'guides', 'library', 'clubs', 'habits', 'parent-test', 'ideas']
+
 /** Нижнее меню на телефоне — как в приложении. */
 export function TabBar() {
   const { t } = useT()
@@ -64,8 +67,8 @@ export function TabBar() {
     [inApp ? '/today' : '/', t.nav_today, <IHome />, inApp ? here === 'today' : here === ''],
     ['/situations', t.nav_situations, <IBubble />, here === 'situations'],
     ['/growth', t.nav_growth, <ISprout />, here === 'growth'],
-    inApp ? ['/calendar', t.nav_calendar, <ICal />, here === 'calendar'] : ['/guides', t.nav_guides, <IPhone />, here === 'guides'],
-    [inApp ? '/family' : '/register', t.nav_family, <IFamily />, here === 'family'],
+    inApp ? ['/calendar', t.nav_calendar, <ICal />, here === 'calendar'] : ['/ideas', t.nav_ideas, <IIdea />, here === 'ideas'],
+    ['/more', t.nav_more, <IMore />, MORE.includes(here)],
   ]
   return (
     <nav className="tabbar" aria-label={t.nav_main}>

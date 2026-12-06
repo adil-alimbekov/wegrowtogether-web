@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { GUIDES, MILESTONES, READY_AT_18, SITUATIONS, searchSituations } from '.'
+import { GUIDES, MILESTONES, READY_AT_18, SITUATIONS, searchSituations, situationBySlug } from '.'
+import { PARENT_QS, SCALE_INFO } from './parent-test'
+import { CLUBS } from './clubs'
+import { HABITS } from './habits'
+import { LIBRARY } from './library'
 
 describe('контент', () => {
   it('у ситуаций уникальные адреса и заполнены все разделы', () => {
@@ -47,5 +51,22 @@ describe('кыргызский перевод', () => {
   it('идеи занятий с уникальными id и переводом', () => {
     expect(new Set(ACTIVITIES.map(a => a.id)).size).toBe(ACTIVITIES.length)
     for (const a of ACTIVITIES) expect(a.kg.title.length).toBeGreaterThan(2)
+  })
+})
+
+describe('этап 3: тест «под вас», кружки, привычки, библиотека', () => {
+  it('по 3 вопроса на шкалу, ссылки на ситуации существуют', () => {
+    for (const s of Object.keys(SCALE_INFO) as (keyof typeof SCALE_INFO)[]) {
+      expect(PARENT_QS.filter(q => q.scale === s)).toHaveLength(3)
+      for (const slug of SCALE_INFO[s].situations) expect(situationBySlug(slug), slug).toBeTruthy()
+      expect(SCALE_INFO[s].tips.ru.length).toBe(SCALE_INFO[s].tips.kg.length)
+    }
+    expect(new Set(PARENT_QS.map(q => q.id)).size).toBe(PARENT_QS.length)
+  })
+  it('у кружков, привычек и книг есть оба языка и уникальные id', () => {
+    for (const list of [CLUBS, HABITS, LIBRARY] as { id: string }[][]) expect(new Set(list.map(x => x.id)).size).toBe(list.length)
+    for (const c of CLUBS) { expect(c.name.kg && c.why.kg && c.ask.kg).toBeTruthy(); expect(c.traits.length).toBeGreaterThan(0) }
+    for (const h of HABITS) expect(h.title.kg && h.how.kg && h.stages.length).toBeTruthy()
+    for (const b of LIBRARY) { expect(b.why.ru && b.why.kg).toBeTruthy(); if (b.kind !== 'book') expect(b.url).toMatch(/^https:\/\//) }
   })
 })
