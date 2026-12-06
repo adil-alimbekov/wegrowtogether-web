@@ -32,7 +32,7 @@ function YearPicker({ current }: { current: number | 'ready' }) {
     <nav className="years" aria-label={t.gr_title}>
       {MILESTONES.map(m => (
         <a key={m.age} href={'/growth/' + m.age} aria-current={current === m.age ? 'page' : undefined} className={mine.has(m.age) ? 'mine' : undefined}
-          aria-label={yearLabel(m.age, lang, t)}>
+          title={yearLabel(m.age, lang, t)}>
           {m.age === 0 ? '0' : m.age}
         </a>
       ))}

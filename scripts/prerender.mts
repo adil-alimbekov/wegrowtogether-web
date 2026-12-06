@@ -55,6 +55,7 @@ page('clubs', ru.cl_title, ru.cl_lead,
 page('habits', ru.hb_title, ru.hb_lead,
   `<h1>${esc(ru.hb_title)}</h1>` + HABITS.map(h => `<h2>${esc(h.title.ru)}</h2><p>${esc(h.how.ru)}</p>`).join(''))
 page('parent-test', ru.pt_title, ru.pt_lead, `<h1>${esc(ru.pt_title)}</h1><p>${esc(ru.pt_lead)}</p>`)
+page('feedback', ru.fb_title, ru.fb_lead, `<h1>${esc(ru.fb_title)}</h1><p>${esc(ru.fb_lead)}</p>`)
 page('more', ru.more_title, ru.more_lead, `<h1>${esc(ru.more_title)}</h1>`)
 page('sos', 'SOS', 'Номера экстренных служб Кыргызстана и первые шаги, если ребёнок заболел, пропал или в опасности.', '<h1>SOS</h1><p>103 — скорая, 102 — милиция, 101 — пожарная, 112 — служба спасения, 111 — детский телефон доверия.</p>')
 

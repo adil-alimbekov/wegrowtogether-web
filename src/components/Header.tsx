@@ -23,7 +23,7 @@ export function Header() {
     <header className="hdr">
       <a className="skip" href="#main">{t.skip}</a>
       <div className="wrap">
-        <a className="logo" href={inApp ? '/today' : '/'} aria-label="We Grow Together">
+        <a className="logo" href={inApp ? '/today' : '/'}>
           <Mark />
           <span className="brand"><span className="short">WeGrow</span><span className="full">We Grow Together</span></span>
         </a>

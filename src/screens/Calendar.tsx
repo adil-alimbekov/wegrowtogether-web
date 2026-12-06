@@ -17,7 +17,13 @@ export function Calendar() {
   const kids = useStore(s => s.children)
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
   const [sel, setSel] = useState(todayIso())
-  const [edit, setEdit] = useState<FamilyEvent | null>(null)
+  const [edit, setEdit] = useState<FamilyEvent | null>(() => {
+    // /calendar?new=Название&child=id — открыть новое событие (например, пробное занятие из подбора кружков)
+    const q = new URLSearchParams(location.search), title = q.get('new')
+    if (!title) return null
+    history.replaceState(null, '', '/calendar')
+    return { id: uid(), title: title.slice(0, 80), day: iso(addDays(new Date(), 1)), kind: 'activity', repeat: 'none', childId: q.get('child') ?? undefined }
+  })
   const today = todayIso()
 
   // сетка месяца с понедельника
@@ -70,7 +76,7 @@ export function Calendar() {
               <b>{t.months[month.getMonth()]} {month.getFullYear()}</b>
               <button className="icon-btn" onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label={t.cal_next}><INext /></button>
             </div>
-            <div className="cal-grid" role="grid">
+            <div className="cal-grid" role="group">
               {t.cal_wd.map(w => <span key={w} className="wd">{w}</span>)}
               {cells.map(d => {
                 const ds = iso(d)

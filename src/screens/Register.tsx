@@ -94,7 +94,7 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
           {err && <p className="err" role="alert">{err === 'expired' ? L.expired : err}</p>}
         </div>
         {!login && <div className="stack" style={{ gap: 10 }}>
-          <h3>{t.reg_consents}</h3>
+          <h2 style={{ fontSize: 19 }}>{t.reg_consents}</h2>
           <Consent id="cB" short={t.cons_B_s} full={t.cons_B} req checked={b} onChange={setB} />
           <Consent id="cC" short={t.cons_C_s} full={t.cons_C} req checked={c} onChange={setC} />
           <Consent id="cE" short={t.cons_E_s} full={t.cons_E} req={false} checked={e} onChange={setE} note={t.cons_E_note} />
