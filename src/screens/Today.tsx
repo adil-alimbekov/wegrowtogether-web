@@ -10,6 +10,7 @@ import { IArrow, IPlus } from '../components/icons'
 import { SituationCard, useFamilyStages } from './Situations'
 import { TimeTogether } from '../components/TimeTogether'
 import { todayMoods } from './Kids'
+import { FamilyPath } from '../components/FamilyPath'
 import { occurrences } from '../lib/dates'
 import { KIND_C } from './Calendar'
 import { IdeaCard, ideaOfDay } from './Ideas'
@@ -73,6 +74,8 @@ export function Today() {
             )) : <p className="small">{t.cal_empty}</p>}
           </section>
         </div>
+
+        <FamilyPath />
 
         {idea && <section className="today-sec">
           <div className="row" style={{ justifyContent: 'space-between' }}><h2>{t.id_today}</h2><a className="more-link" href="/ideas">{t.id_all}<IArrow /></a></div>

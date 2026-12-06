@@ -656,3 +656,13 @@ button.more-item { border: 0; width: 100%; text-align: left; font: inherit; curs
 .breathe-ball.out { transform: scale(.6); }
 @media (prefers-reduced-motion: reduce) { .breathe-ball { transition-duration: 0s; } }
 .mood-strip { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 16px; border-radius: 18px; background: var(--lilac-soft, var(--bg2)); color: var(--ink); text-decoration: none; margin-bottom: 18px; font-size: 15px; }
+.path-card { display: grid; gap: 14px; margin-top: 18px; }
+@media (min-width: 900px) { .path-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } .path-card .more-link { grid-column: 1 / -1; } }
+.path-head { display: grid; gap: 6px; }
+.path-head h2 { font-size: 24px; }
+.path-trail { display: flex; gap: 6px; margin-bottom: 4px; }
+.path-trail i { flex: 1; height: 8px; border-radius: 99px; background: var(--bg2); }
+.path-trail i[data-on] { background: linear-gradient(90deg, var(--coral), #F2C46D); }
+.path-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.path-steps li { padding: 6px 12px; border-radius: 99px; background: var(--sage-soft); color: var(--sage-t); font-size: 14px; }
+.path-steps li b { font-weight: 800; }

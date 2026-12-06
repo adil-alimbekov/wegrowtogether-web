@@ -70,3 +70,14 @@ describe('этап 3: тест «под вас», кружки, привычки
     for (const b of LIBRARY) { expect(b.why.ru && b.why.kg).toBeTruthy(); if (b.kind !== 'book') expect(b.url).toMatch(/^https:\/\//) }
   })
 })
+
+describe('путь семьи', () => {
+  it('уровни растут по порогам и не выходят за край', async () => {
+    const { pathLevel } = await import('../components/FamilyPath')
+    expect(pathLevel(0).lv).toBe(0)
+    expect(pathLevel(5).lv).toBe(1)
+    expect(pathLevel(14).lv).toBe(1)
+    expect(pathLevel(500)).toMatchObject({ lv: 5, next: undefined, progress: 1 })
+    expect(pathLevel(10).progress).toBeCloseTo(0.5)
+  })
+})
