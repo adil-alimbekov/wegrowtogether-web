@@ -9,6 +9,7 @@ import { useTitle } from '../lib/meta'
 import { IArrow, IPlus } from '../components/icons'
 import { SituationCard, useFamilyStages } from './Situations'
 import { TimeTogether } from '../components/TimeTogether'
+import { todayMoods } from './Kids'
 import { occurrences } from '../lib/dates'
 import { KIND_C } from './Calendar'
 import { IdeaCard, ideaOfDay } from './Ideas'
@@ -31,6 +32,7 @@ export function Today() {
   })
   const asked = stages.flatMap(st => situationsFor(st)).filter((x, i, a) => a.findIndex(y => y.slug === x.slug) === i)
     .sort((a, b) => (s.feedback['sit:' + a.slug] ? 1 : 0) - (s.feedback['sit:' + b.slug] ? 1 : 0)).slice(0, 4)
+  const moods = todayMoods()
   return (
     <main id="main" className="page">
       <div className="wrap">
@@ -54,6 +56,11 @@ export function Today() {
           )}
           {!kids.length && <a className="kid-chip add" href="/child-new"><IPlus /><span>{t.td_add_child}</span></a>}
         </div>
+
+        {moods.length > 0 && <a className="mood-strip" href="/kids">
+          <b>{t.kids_moods}</b>
+          {moods.slice(-4).map(m => <span key={m.at}>{m.e} {s.children.find(c => c.id === m.kid)?.name ?? ''} {m.name[lang].toLowerCase()} · {new Date(m.at).toLocaleTimeString(lang === 'kg' ? 'ky-KG' : 'ru-RU', { hour: '2-digit', minute: '2-digit' })}</span>)}
+        </a>}
 
         <div className="today-top">
           <TimeTogether />

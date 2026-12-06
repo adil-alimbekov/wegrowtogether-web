@@ -10,7 +10,7 @@ import { setFeedback, useStore } from '../lib/store'
 import { useT } from '../lib/useT'
 import { fmt } from '../i18n'
 import { useTitle } from '../lib/meta'
-import { IArrow, IBubble, IBook, ICal, IFamily, IPhone, IShield, IIdea, IGrow, IHome, ICheck, IHeart } from '../components/icons'
+import { IKids, IArrow, IBubble, IBook, ICal, IFamily, IPhone, IShield, IIdea, IGrow, IHome, ICheck, IHeart } from '../components/icons'
 import { useFamilyStages } from './Situations'
 import { InstallCard } from './Feedback'
 
@@ -171,6 +171,7 @@ export function More() {
   const onboarded = useStore(s => s.onboarded)
   const items: [string, string, ReactNode, string][] = [
     ...(user && onboarded ? [['/family', t.nav_family, <IFamily />, t.fam_lead] as [string, string, ReactNode, string]] : [['/register', t.hero_cta, <IHome />, t.l_personal_d] as [string, string, ReactNode, string]]),
+    ['/kids', t.kids_t, <IKids />, t.kids_d],
     ['/ideas', t.id_title, <IIdea />, t.id_lead],
     ['/guides', t.gd_title, <IPhone />, t.gd_lead],
     ['/clubs', t.cl_title, <IGrow />, t.cl_lead],
