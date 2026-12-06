@@ -12,7 +12,7 @@ import { AVA } from '../lib/family'
 export function FamilyAdults() {
   const { t } = useT()
   const user = useStore(s => s.user)
-  const [list, setList] = useState<Member[] | null>(null)
+  const [list, setList] = useState<Member[] | null | undefined>(undefined)
   const [sheet, setSheet] = useState<'who' | 'link' | 'leave' | null>(null)
   const [link, setLink] = useState('')
   const [copied, setCopied] = useState(false)
@@ -25,6 +25,8 @@ export function FamilyAdults() {
       <h2 style={{ fontSize: 22 }}>{t.fm_title}</h2><p className="muted">{t.fm_demo}</p>
     </section>
   )
+
+  if (list === null) return null // сервер ещё без «Семьи вместе»
 
   const invite = async (role: Member['role']) => {
     setBusy(true); setErr('')

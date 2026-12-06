@@ -267,10 +267,11 @@ export type Member = { userId: string; name: string; role: 'parent' | 'caregiver
 const JOIN = 'wg_join'
 export const pendingJoin = { get: () => localStorage.getItem(JOIN), set: (c: string | null) => (c ? localStorage.setItem(JOIN, c) : localStorage.removeItem(JOIN)) }
 
-export async function familyMembers(): Promise<Member[]> {
+/** null — функция на сервере ещё не установлена (миграция family_invites не выполнена). */
+export async function familyMembers(): Promise<Member[] | null> {
   if (!sb) return []
   const { data, error } = await sb.rpc('my_family_members')
-  if (error) return []
+  if (error) return null
   return (data ?? []).map((m: { user_id: string; name: string; role: Member['role']; is_me: boolean; since: string }) => ({ userId: m.user_id, name: m.name, role: m.role, isMe: m.is_me, since: m.since }))
 }
 export async function createInvite(role: Member['role']): Promise<string> {
