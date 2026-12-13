@@ -29,6 +29,8 @@ export interface State {
   events: FamilyEvent[]
   timeLog: Record<string, TimeEntry> // ключ — YYYY-MM-DD
   live?: boolean // вошёл через сервер (Supabase)
+  plan?: { tier: 'good' | 'best'; until?: string; trial?: boolean } // тариф; пока оплата не подключена — только пробный
+  trialUsed?: boolean
 }
 
 const KEY = 'wgt.v1'
@@ -82,7 +84,7 @@ export function upsertChild(c: Child) {
 }
 export function removeChild(id: string) { setState(s => ({ children: s.children.filter(c => c.id !== id) })) }
 export function resetAll() {
-  const keep = { lang: state.lang, theme: state.theme, cookies: state.cookies }
+  const keep = { lang: state.lang, theme: state.theme, cookies: state.cookies, trialUsed: state.trialUsed }
   state = { ...initial(), ...keep }; save(); subs.forEach(f => f())
 }
 export function setFeedback(id: string, kind: 'useful' | 'done' | 'hide' | null) {

@@ -8,6 +8,8 @@ import { IArrow, IBack, ICheck, ISearch, IX } from '../components/icons'
 import { locSituation, useKg } from '../content/l10n'
 import { NotFound } from './NotFound'
 import { useTitle } from '../lib/meta'
+import { canSituation } from '../lib/plan'
+import { LockCard } from './Plans'
 
 export function useFamilyStages(): Stage[] {
   const kids = useStore(s => s.children)
@@ -22,9 +24,10 @@ export function useFamilyStages(): Stage[] {
 export function SituationCard({ s: raw, compact }: { s: Situation; compact?: boolean }) {
   const { t, lang } = useT()
   const s = locSituation(raw, useKg())
+  const locked = useStore(x => !canSituation(x, raw.slug))
   return (
-    <a className={'sit-card' + (compact ? ' compact' : '')} href={'/situations/' + s.slug} style={{ ['--c' as string]: TOPICS[s.topic].c }}>
-      <span className="sit-topic">{TOPICS[s.topic][lang]}</span>
+    <a className={'sit-card' + (compact ? ' compact' : '') + (locked ? ' locked' : '')} href={'/situations/' + s.slug} style={{ ['--c' as string]: TOPICS[s.topic].c }}>
+      <span className="sit-topic">{TOPICS[s.topic][lang]}{locked && <span className="lock-badge" aria-label={t.pl_good}> 🔒</span>}</span>
       <b>{s.title}</b>
       {!compact && <span className="sit-short">{s.short}</span>}
       {!compact && <span className="sit-ages">{s.stages.map(st => t[`stage_${st}`]).join(' · ')}</span>}
@@ -92,6 +95,7 @@ export function SituationPage({ slug }: { slug: string }) {
   const raw = situationBySlug(slug)
   const s = raw && locSituation(raw, k)
   const fb = useStore(x => x.feedback['sit:' + slug])
+  const open = useStore(x => canSituation(x, slug))
   useTitle(s?.title, s?.short)
   if (!s) return <NotFound />
   const related = SITUATIONS.filter(x => x.slug !== s.slug && (x.topic === s.topic || x.stages.some(st => s.stages.includes(st))))
@@ -114,6 +118,7 @@ export function SituationPage({ slug }: { slug: string }) {
             <h2>{t.sit_why}</h2>
             <p>{s.why}</p>
           </section>
+          {!open ? <LockCard need="good" inline note={t.pl_lock_sit} /> : <>
           <section className="art-now">
             <h2>{t.sit_now}</h2>
             <ol className="steps-list">{s.now.map(x => <li key={x}>{x}</li>)}</ol>
@@ -145,6 +150,7 @@ export function SituationPage({ slug }: { slug: string }) {
             </>}
           </div>
 
+          </>}
           <p className="tiny">{t.sit_sources}: {s.sources.join('; ')}.</p>
           <p className="tiny">{t.footer_disclaimer}</p>
         </div>

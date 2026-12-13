@@ -666,3 +666,26 @@ button.more-item { border: 0; width: 100%; text-align: left; font: inherit; curs
 .path-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .path-steps li { padding: 6px 12px; border-radius: 99px; background: var(--sage-soft); color: var(--sage-t); font-size: 14px; }
 .path-steps li b { font-weight: 800; }
+
+/* ---------- Подписка ---------- */
+.plans { display: grid; gap: 14px; margin-top: 16px; }
+@media (min-width: 960px) { .plans { grid-template-columns: 1fr 1.1fr 1fr; align-items: start; } }
+.plan { display: grid; gap: 12px; padding: 22px; border-radius: 24px; background: var(--card); box-shadow: var(--sh); align-content: start; }
+.plan.free { background: var(--bg2); box-shadow: none; }
+.plan.hi { box-shadow: var(--sh), inset 0 0 0 2px var(--coral); }
+.plan-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.plan-h h2 { font-size: 22px; }
+.plan-price { font-size: 16px; color: var(--mute); }
+.plan-price b { font: 800 34px var(--head); color: var(--ink); letter-spacing: -.02em; }
+.plan-save { color: var(--sage-t); font-weight: 600; }
+.plan .btn { justify-self: start; }
+.plan-seg { margin-top: 22px; display: inline-flex; }
+.plan-seg button { height: 40px; padding: 0 16px; font-size: 14.5px; }
+.trial-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px 18px; border-radius: 20px; background: var(--coral-soft); }
+.lock { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center; padding: 18px; border-radius: 20px; background: var(--card); box-shadow: var(--sh); border: 1.5px dashed color-mix(in srgb, var(--coral) 55%, transparent); }
+.lock .btn { grid-column: 1 / -1; justify-self: start; }
+@media (min-width: 720px) { .lock { grid-template-columns: auto 1fr auto; } .lock .btn { grid-column: auto; } }
+.lock-ic { font-size: 26px; }
+.sit-card.locked b { color: color-mix(in srgb, var(--ink) 75%, var(--bg)); }
+.lock-badge { font-size: 12px; }
+.years a.locked { opacity: .55; }

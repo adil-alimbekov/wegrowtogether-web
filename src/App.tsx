@@ -21,12 +21,14 @@ import { ParentTest } from './screens/ParentTest'
 import { Feedback } from './screens/Feedback'
 import { Join } from './screens/FamilyShare'
 import { Kids } from './screens/Kids'
+import { Plans, Gate } from './screens/Plans'
 import { ChildForm, PregnancyForm } from './screens/ChildForm'
 import { Privacy, Sos } from './screens/Sos'
 import { useRoute } from './lib/router'
 import { hasConsent, useStore } from './lib/store'
 import { applyTheme } from './lib/theme'
 import { LIVE, startSync } from './lib/backend'
+import { dict } from './i18n'
 
 startSync()
 
@@ -34,6 +36,7 @@ export default function App() {
   const route = useRoute()
   const theme = useStore(s => s.theme)
   const lang = useStore(s => s.lang)
+  const t = dict[lang]
   const user = useStore(s => s.user)
   const onboarded = useStore(s => s.onboarded)
   const agreed = useStore(s => hasConsent(s, 'B') && hasConsent(s, 'C'))
@@ -53,7 +56,7 @@ export default function App() {
   const flow = ['register', 'login', 'status', 'story', 'confirm', 'picks', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
   let screen
   if (needUser && !user) screen = <Register />
-  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test', 'join', 'kids'].includes(sec)) screen = <Register key="finish" finish />
+  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test', 'join', 'kids', 'plans'].includes(sec)) screen = <Register key="finish" finish />
   else if (route === 'login') screen = user && onboarded ? <Today /> : <Register key="login" login />
   else if (route === 'register') screen = user ? (onboarded ? <Today /> : <Status />) : <Register />
   else if (route === 'status') screen = <Status />
@@ -62,15 +65,16 @@ export default function App() {
   else if (route === 'picks') screen = <Picks />
   else if (route === 'today' || route === 'home') screen = <Today />
   else if (route === 'family') screen = <Family />
-  else if (route === 'calendar') screen = <Calendar />
+  else if (route === 'calendar') screen = <Gate f="calendar" title={t.cal_title}><Calendar /></Gate>
   else if (route === 'ideas') screen = <Ideas />
   else if (route === 'library') screen = <Library />
-  else if (route === 'clubs') screen = <Clubs />
-  else if (route === 'habits') screen = <Habits />
-  else if (route === 'parent-test') screen = <ParentTest />
+  else if (route === 'clubs') screen = <Gate f="clubs" title={t.cl_title}><Clubs /></Gate>
+  else if (route === 'habits') screen = <Gate f="habits" title={t.hb_title}><Habits /></Gate>
+  else if (route === 'parent-test') screen = <Gate f="parent_test" title={t.pt_title}><ParentTest /></Gate>
   else if (route === 'more') screen = <More />
   else if (route === 'feedback') screen = <Feedback />
-  else if (route === 'kids') screen = <Kids />
+  else if (route === 'kids') screen = <Gate f="kids_mode" title={t.kids_t}><Kids /></Gate>
+  else if (route === 'plans') screen = <Plans />
   else if (sec === 'join' && param) screen = <Join key={param} code={param} />
   else if (route === 'child-new') screen = <ChildForm key="new" />
   else if (route.startsWith('child-')) screen = <ChildForm key={route} id={route.slice(6)} />

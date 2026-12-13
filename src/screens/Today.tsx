@@ -11,6 +11,8 @@ import { SituationCard, useFamilyStages } from './Situations'
 import { TimeTogether } from '../components/TimeTogether'
 import { todayMoods } from './Kids'
 import { FamilyPath } from '../components/FamilyPath'
+import { can, canIdea } from '../lib/plan'
+import { LockCard } from './Plans'
 import { occurrences } from '../lib/dates'
 import { KIND_C } from './Calendar'
 import { IdeaCard, ideaOfDay } from './Ideas'
@@ -24,7 +26,9 @@ export function Today() {
   const stages = useFamilyStages()
   const [shift, setShift] = useState(0)
   const k = useKg()
-  const idea = ideaOfDay(stages, shift)
+  const plan = useStore(x => x.plan)
+  const idea = ideaOfDay(stages, shift, id => canIdea({ plan }, id))
+  const canTime = useStore(x => can(x, 'time')), canCal = useStore(x => can(x, 'calendar')), canPath = useStore(x => can(x, 'path')), canKids = useStore(x => can(x, 'kids_mode'))
   const soon = occurrences(s.events, new Date(), 8).filter((x, i, a) => a.findIndex(y => y.e.id === x.e.id) === i).slice(0, 4)
   const p = s.pregnancy && pregnancyInfo({ year: s.pregnancy.dueYear, month: s.pregnancy.dueMonth })
   const kids = s.children.map((c, i) => {
@@ -33,7 +37,7 @@ export function Today() {
   })
   const asked = stages.flatMap(st => situationsFor(st)).filter((x, i, a) => a.findIndex(y => y.slug === x.slug) === i)
     .sort((a, b) => (s.feedback['sit:' + a.slug] ? 1 : 0) - (s.feedback['sit:' + b.slug] ? 1 : 0)).slice(0, 4)
-  const moods = todayMoods()
+  const moods = canKids ? todayMoods() : []
   return (
     <main id="main" className="page">
       <div className="wrap">
@@ -63,19 +67,19 @@ export function Today() {
           {moods.slice(-4).map(m => <span key={m.at}>{m.e} {s.children.find(c => c.id === m.kid)?.name ?? ''} {m.name[lang].toLowerCase()} · {new Date(m.at).toLocaleTimeString(lang === 'kg' ? 'ky-KG' : 'ru-RU', { hour: '2-digit', minute: '2-digit' })}</span>)}
         </a>}
 
-        <div className="today-top">
-          <TimeTogether />
-          <section className="panel stack" style={{ gap: 10, alignContent: 'start' }}>
+        {!canTime && !canCal ? <LockCard need="good" inline note={t.pl_lock_today} /> : <div className="today-top">
+          {canTime && <TimeTogether />}
+          {canCal && <section className="panel stack" style={{ gap: 10, alignContent: 'start' }}>
             <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 22 }}>{t.nav_calendar}</h2><a className="more-link" href="/calendar">{t.cal_add}<IArrow /></a></div>
             {soon.length ? soon.map(({ day, e }) => (
               <a key={e.id + day} className="ev-row" href="/calendar" style={{ ['--c' as string]: KIND_C[e.kind] }}>
                 <span className="ev-time">{new Date(day + 'T12:00').toLocaleDateString(lang === 'kg' ? 'ky-KG' : 'ru-RU', { weekday: 'short', day: 'numeric', month: 'short' })}{e.time ? ' · ' + e.time : ''}</span><b>{e.title}</b>
               </a>
             )) : <p className="small">{t.cal_empty}</p>}
-          </section>
-        </div>
+          </section>}
+        </div>}
 
-        <FamilyPath />
+        {canPath && <FamilyPath />}
 
         {idea && <section className="today-sec">
           <div className="row" style={{ justifyContent: 'space-between' }}><h2>{t.id_today}</h2><a className="more-link" href="/ideas">{t.id_all}<IArrow /></a></div>
