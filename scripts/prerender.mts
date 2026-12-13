@@ -9,6 +9,7 @@ import { CLUBS } from '../src/content/clubs.ts'
 import { HABITS } from '../src/content/habits.ts'
 import { dict } from '../src/i18n.ts'
 const ru = dict.ru
+import { FREE_SITUATIONS, FREE_GROWTH_MAX_AGE, FREE_IDEAS, PRICE } from '../src/lib/plan.ts'
 
 const SITE = 'https://wegrowtogether-web.vercel.app'
 const dist = new URL('../dist/', import.meta.url).pathname
@@ -33,21 +34,23 @@ const urls: string[] = ['']
 
 page('situations', 'Что делать, если…', 'Короткие разборы частых ситуаций с детьми: почему так бывает, что сделать сейчас и что сказать.',
   `<h1>Что делать, если…</h1>` + ul(SITUATIONS.map(s => s.title)))
-for (const s of SITUATIONS) page('situations/' + s.slug, s.title, s.short,
-  `<h1>${esc(s.title)}</h1><p>${esc(s.short)}</p><h2>Почему так бывает</h2><p>${esc(s.why)}</p><h2>Что сделать сейчас</h2>${ul(s.now)}<h2>Что можно сказать</h2>${ul(s.say)}<h2>Чего лучше не делать</h2>${ul(s.avoid)}<h2>Чтобы повторялось реже</h2>${ul(s.later)}` + (s.specialist ? `<h2>Когда обратиться к специалисту</h2><p>${esc(s.specialist)}</p>` : ''))
+// Платные материалы в статичный HTML не попадают целиком: только заголовок, суть и «почему».
+for (const s of SITUATIONS) page('situations/' + s.slug, s.title, s.short, !FREE_SITUATIONS.has(s.slug)
+  ? `<h1>${esc(s.title)}</h1><p>${esc(s.short)}</p><h2>Почему так бывает</h2><p>${esc(s.why)}</p><p>Полный разбор — в подписке «Хорошие родители».</p>`
+  : `<h1>${esc(s.title)}</h1><p>${esc(s.short)}</p><h2>Почему так бывает</h2><p>${esc(s.why)}</p><h2>Что сделать сейчас</h2>${ul(s.now)}<h2>Что можно сказать</h2>${ul(s.say)}<h2>Чего лучше не делать</h2>${ul(s.avoid)}<h2>Чтобы повторялось реже</h2>${ul(s.later)}` + (s.specialist ? `<h2>Когда обратиться к специалисту</h2><p>${esc(s.specialist)}</p>` : ''))
 for (const m of MILESTONES) {
   const label = m.age === 0 ? 'первый год' : `${m.age} ${m.age % 10 === 1 && m.age !== 11 ? 'год' : [2, 3, 4].includes(m.age % 10) && ![12, 13, 14].includes(m.age) ? 'года' : 'лет'}`
   page('growth/' + m.age, `Чему учится ребёнок: ${label}`, m.lead,
-    `<h1>${esc(m.title)}</h1><p>${esc(m.lead)}</p>${ul(m.skills.map(s => s.text))}<h2>Как помочь</h2>${ul(m.parent)}`)
+    m.age > FREE_GROWTH_MAX_AGE ? `<h1>${esc(m.title)}</h1><p>${esc(m.lead)}</p>` : `<h1>${esc(m.title)}</h1><p>${esc(m.lead)}</p>${ul(m.skills.map(s => s.text))}<h2>Как помочь</h2>${ul(m.parent)}`)
 }
 page('growth/18', 'Готов к самостоятельной жизни в 18', 'Чек-лист навыков, которые стоит освоить к 18 годам: деньги, быт, здоровье, безопасность, отношения.',
-  `<h1>Готов к самостоятельной жизни в 18</h1>` + READY_AT_18.map(a => `<h2>${esc(a.area)}</h2>${ul(a.items)}`).join(''))
+  `<h1>Готов к самостоятельной жизни в 18</h1>` + READY_AT_18.map(a => `<h2>${esc(a.area)}</h2>`).join(''))
 page('guides', 'Гаджеты и безопасность', 'Пошаговые инструкции: Экранное время на iPhone, Family Link на Android, YouTube Kids, соцсети подростка.',
   `<h1>Гаджеты и безопасность</h1>` + ul(GUIDES.map(g => g.title)))
 for (const g of GUIDES) page('guides/' + g.slug, g.title, g.lead,
   `<h1>${esc(g.title)}</h1><p>${esc(g.lead)}</p>` + g.sections.map(s => `<h2>${esc(s.title)}</h2>${ul(s.steps)}`).join(''))
 page('ideas', 'Чем заняться с ребёнком', 'Идеи без гаджетов на 5–60 минут для детей от рождения до 18 лет: дома, во дворе и в дороге.',
-  `<h1>Чем заняться с ребёнком</h1>` + ACTIVITIES.map(a => `<h2>${esc(a.ru.title)}</h2><p>${esc(a.ru.how)}</p>`).join(''))
+  `<h1>Чем заняться с ребёнком</h1>` + ACTIVITIES.filter(a => FREE_IDEAS.has(a.id)).map(a => `<h2>${esc(a.ru.title)}</h2><p>${esc(a.ru.how)}</p>`).join(''))
 page('library', ru.lib_title, ru.lib_lead,
   `<h1>${esc(ru.lib_title)}</h1>` + LIBRARY.map(b => `<h2>${esc(b.title)}</h2><p>${esc(b.author)}. ${esc(b.why.ru)}</p>`).join(''))
 page('clubs', ru.cl_title, ru.cl_lead,
@@ -55,6 +58,7 @@ page('clubs', ru.cl_title, ru.cl_lead,
 page('habits', ru.hb_title, ru.hb_lead,
   `<h1>${esc(ru.hb_title)}</h1>` + HABITS.map(h => `<h2>${esc(h.title.ru)}</h2><p>${esc(h.how.ru)}</p>`).join(''))
 page('parent-test', ru.pt_title, ru.pt_lead, `<h1>${esc(ru.pt_title)}</h1><p>${esc(ru.pt_lead)}</p>`)
+page('plans', ru.pl_title, ru.pl_lead, `<h1>${esc(ru.pl_title)}</h1><p>${esc(ru.pl_lead)}</p><h2>${esc(ru.pl_free)}</h2>${ul(ru.pl_f_free)}<h2>${esc(ru.pl_good)} — ${PRICE.good.month} сом в месяц, ${PRICE.good.year} сом в год</h2>${ul(ru.pl_f_good)}<h2>${esc(ru.pl_best)} — ${PRICE.best.month} сом в месяц, ${PRICE.best.year} сом в год</h2>${ul(ru.pl_f_best)}`)
 page('feedback', ru.fb_title, ru.fb_lead, `<h1>${esc(ru.fb_title)}</h1><p>${esc(ru.fb_lead)}</p>`)
 page('more', ru.more_title, ru.more_lead, `<h1>${esc(ru.more_title)}</h1>`)
 page('sos', 'SOS', 'Номера экстренных служб Кыргызстана и первые шаги, если ребёнок заболел, пропал или в опасности.', '<h1>SOS</h1><p>103 — скорая, 102 — милиция, 101 — пожарная, 112 — служба спасения, 111 — детский телефон доверия.</p>')

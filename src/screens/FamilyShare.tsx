@@ -8,6 +8,8 @@ import { fmt } from '../i18n'
 import { useTitle } from '../lib/meta'
 import { IFamily, IPlus, IX } from '../components/icons'
 import { AVA } from '../lib/family'
+import { can } from '../lib/plan'
+import { LockCard } from './Plans'
 
 export function FamilyAdults() {
   const { t } = useT()
@@ -18,6 +20,7 @@ export function FamilyAdults() {
   const [copied, setCopied] = useState(false)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const canParent = useStore(s => can(s, 'second_parent')), canCare = useStore(s => can(s, 'caregivers'))
   useEffect(() => { if (LIVE && user) familyMembers().then(setList) }, [user])
 
   if (!LIVE) return (
@@ -70,8 +73,10 @@ export function FamilyAdults() {
               <button className="icon-btn" aria-label={t.cancel} onClick={() => setSheet(null)}><IX /></button>
             </div>
             {sheet === 'who' && <div className="stack" style={{ gap: 10 }}>
-              <button className="more-item" disabled={busy} onClick={() => invite('parent')}><span className="b-ic"><IFamily /></span><b>{t.fm_parent}</b><span /></button>
-              <button className="more-item" disabled={busy} onClick={() => invite('caregiver')}><span className="b-ic"><IFamily /></span><b>{t.fm_caregiver}</b><span /></button>
+              {canParent ? <button className="more-item" disabled={busy} onClick={() => invite('parent')}><span className="b-ic"><IFamily /></span><b>{t.fm_parent}</b><span /></button>
+                : <LockCard need="good" inline note={t.fm_parent} />}
+              {canCare ? <button className="more-item" disabled={busy} onClick={() => invite('caregiver')}><span className="b-ic"><IFamily /></span><b>{t.fm_caregiver}</b><span /></button>
+                : <LockCard need="best" inline note={t.fm_caregiver} />}
             </div>}
             {sheet === 'link' && <div className="stack" style={{ gap: 12 }}>
               <input className="input" readOnly value={link} onFocus={e => e.target.select()} aria-label={t.fm_link} />
