@@ -1,3 +1,5 @@
+import { Community, CommunityThread, Moderate } from './screens/Community'
+import { MyPlanPage } from './screens/MyPlan'
 import { useEffect } from 'react'
 import { Header, TabBar } from './components/Header'
 import { Footer } from './components/Footer'
@@ -56,7 +58,7 @@ export default function App() {
   const flow = ['register', 'login', 'status', 'story', 'confirm', 'picks', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
   let screen
   if (needUser && !user) screen = <Register />
-  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test', 'join', 'kids', 'plans'].includes(sec)) screen = <Register key="finish" finish />
+  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test', 'join', 'kids', 'plans', 'my-plan', 'community', 'moderate'].includes(sec)) screen = <Register key="finish" finish />
   else if (route === 'login') screen = user && onboarded ? <Today /> : <Register key="login" login />
   else if (route === 'register') screen = user ? (onboarded ? <Today /> : <Status />) : <Register />
   else if (route === 'status') screen = <Status />
@@ -75,6 +77,10 @@ export default function App() {
   else if (route === 'feedback') screen = <Feedback />
   else if (route === 'kids') screen = <Gate f="kids_mode" title={t.kids_t}><Kids /></Gate>
   else if (route === 'plans') screen = <Plans />
+  else if (route === 'community') screen = <Gate f="community" title={t.cm_title}><Community /></Gate>
+  else if (sec === 'community' && param) screen = <Gate f="community" title={t.cm_title}><CommunityThread id={param} /></Gate>
+  else if (route === 'moderate') screen = <Moderate />
+  else if (route === 'my-plan') screen = <Gate f="voice_plan" title={t.mp_title}><MyPlanPage /></Gate>
   else if (sec === 'join' && param) screen = <Join key={param} code={param} />
   else if (route === 'child-new') screen = <ChildForm key="new" />
   else if (route.startsWith('child-')) screen = <ChildForm key={route} id={route.slice(6)} />

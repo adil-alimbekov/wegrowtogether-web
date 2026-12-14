@@ -31,6 +31,7 @@ export interface State {
   live?: boolean // вошёл через сервер (Supabase)
   plan?: { tier: 'good' | 'best'; until?: string; trial?: boolean } // тариф; пока оплата не подключена — только пробный
   trialUsed?: boolean
+  myPlan?: import('./myplan').MyPlan // личный план на неделю (без текста рассказа)
 }
 
 const KEY = 'wgt.v1'
