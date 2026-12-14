@@ -689,3 +689,31 @@ button.more-item { border: 0; width: 100%; text-align: left; font: inherit; curs
 .sit-card.locked b { color: color-mix(in srgb, var(--ink) 75%, var(--bg)); }
 .lock-badge { font-size: 12px; }
 .years a.locked { opacity: .55; }
+
+/* Личный план на неделю */
+.mp-days { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
+.mp-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: var(--sh); border-left: 4px solid var(--line, var(--bg2)); }
+.mp-day.now { border-left-color: var(--coral); }
+.mp-day.done { border-left-color: var(--sage); }
+.mp-day.done .mp-body p { color: var(--mute); }
+.mp-when { display: grid; align-content: start; gap: 2px; font-size: 13px; color: var(--mute); }
+.mp-when b { font: 800 16px var(--head); color: var(--ink); }
+.mp-body { display: grid; gap: 6px; }
+.mp-body p { margin: 0; font-size: 15.5px; line-height: 1.5; }
+.mp-cta { display: grid; gap: 8px; margin-bottom: 18px; text-decoration: none; color: inherit; border-left: 4px solid var(--coral); }
+.mp-cta b { font: 800 19px var(--head); }
+@media (max-width: 420px) { .mp-day { grid-template-columns: 1fr; gap: 6px; } .mp-when { display: flex; gap: 8px; align-items: baseline; } }
+
+/* Сообщество */
+.cm-card { display: grid; gap: 8px; padding: 16px 18px; border-radius: 18px; background: var(--card); box-shadow: var(--sh); color: inherit; text-decoration: none; }
+a.cm-card:hover { box-shadow: var(--sh2, var(--sh)); }
+.cm-card p { margin: 0; font-size: 15.5px; line-height: 1.55; }
+.cm-card.reply { margin-left: 18px; border-left: 4px solid var(--sage); }
+.cm-card.flagged { border-left: 4px solid var(--sos); }
+.cm-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 13.5px; color: var(--mute); }
+.cm-meta b { color: var(--ink); font: 800 15px var(--head); }
+.cm-rules summary { cursor: pointer; font: 800 17px var(--head); }
+.cm-rules ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+.cm-report summary { cursor: pointer; font-size: 14px; color: var(--mute); }
+.cm-report .chips { margin-top: 8px; }
+.cm-form .field > span:first-child { font-weight: 600; }

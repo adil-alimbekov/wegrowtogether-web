@@ -18,6 +18,7 @@ import { KIND_C } from './Calendar'
 import { IdeaCard, ideaOfDay } from './Ideas'
 import { locMilestone, useKg } from '../content/l10n'
 import { useState } from 'react'
+import { PlanToday } from './MyPlan'
 
 export function Today() {
   const { t, lang } = useT()
@@ -28,7 +29,7 @@ export function Today() {
   const k = useKg()
   const plan = useStore(x => x.plan)
   const idea = ideaOfDay(stages, shift, id => canIdea({ plan }, id))
-  const canTime = useStore(x => can(x, 'time')), canCal = useStore(x => can(x, 'calendar')), canPath = useStore(x => can(x, 'path')), canKids = useStore(x => can(x, 'kids_mode'))
+  const canTime = useStore(x => can(x, 'time')), canCal = useStore(x => can(x, 'calendar')), canPath = useStore(x => can(x, 'path')), canKids = useStore(x => can(x, 'kids_mode')), canVoice = useStore(x => can(x, 'voice_plan'))
   const soon = occurrences(s.events, new Date(), 8).filter((x, i, a) => a.findIndex(y => y.e.id === x.e.id) === i).slice(0, 4)
   const p = s.pregnancy && pregnancyInfo({ year: s.pregnancy.dueYear, month: s.pregnancy.dueMonth })
   const kids = s.children.map((c, i) => {
@@ -78,6 +79,8 @@ export function Today() {
             )) : <p className="small">{t.cal_empty}</p>}
           </section>}
         </div>}
+
+        {canVoice && <PlanToday />}
 
         {canPath && <FamilyPath />}
 
