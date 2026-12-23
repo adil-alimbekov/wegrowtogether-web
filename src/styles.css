@@ -604,6 +604,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pt-scale .meter { max-width: 100%; }
 .more-item.install { grid-column: 1 / -1; background: var(--coral-soft); box-shadow: none; }
 .more-item.install:hover { transform: none; }
+.more-item.install .small { color: var(--ink); opacity: .8; }
 .sosband .muted { color: color-mix(in srgb, var(--ink) 78%, var(--sos-soft)); }
 @media (min-width: 720px) { .only-m { display: none !important; } }
 #clubs-found { scroll-margin-top: 80px; }
