@@ -329,3 +329,30 @@ export async function leaveFamily() {
   familyId = null
   await pullAll()
 }
+
+// ── Оплата тарифа (Finik). Сервер решает цену и продлевает тариф по уведомлению Finik.
+export async function payEnabled(): Promise<boolean> {
+  if (!sb) return false
+  try { const r = await fetch('/api/pay', { cache: 'no-store' }); return r.ok && !!(await r.json()).enabled } catch { return false }
+}
+export type PayError = 'auth' | 'rate' | 'no_family' | 'finik' | 'offline' | 'other'
+export async function startPay(tier: 'good' | 'best', period: 'month' | 'year', lang: 'ru' | 'kg'): Promise<{ url: string } | { error: PayError }> {
+  if (!sb) return { error: 'other' }
+  const { data } = await sb.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) return { error: 'auth' }
+  try {
+    const r = await fetch('/api/pay', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ tier, period, lang }) })
+    const j = await r.json().catch(() => ({})) as { url?: string; error?: string }
+    if (j.url) return { url: j.url }
+    return { error: (['auth', 'rate', 'no_family', 'finik'] as const).find(x => x === j.error) ?? 'other' }
+  } catch { return { error: 'offline' } }
+}
+/** pending | paid | short | null (нет такого заказа). После 'paid' тариф подтягивается заново. */
+export async function paymentStatus(id: string): Promise<string | null> {
+  if (!sb) return null
+  const { data, error } = await sb.rpc('payment_status', { p_id: id })
+  if (error) return null
+  if (data === 'paid') await pullAll().catch(() => {})
+  return (data as string | null) ?? null
+}
