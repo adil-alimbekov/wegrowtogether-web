@@ -29,7 +29,7 @@ export interface State {
   events: FamilyEvent[]
   timeLog: Record<string, TimeEntry> // ключ — YYYY-MM-DD
   live?: boolean // вошёл через сервер (Supabase)
-  plan?: { tier: 'good' | 'best'; until?: string; trial?: boolean } // тариф; пока оплата не подключена — только пробный
+  plan?: { tier: 'good' | 'best'; until?: string; trial?: boolean } // тариф; приходит только с сервера (my_plan), trial — устаревшее поле
   trialUsed?: boolean
   myPlan?: import('./myplan').MyPlan // личный план на неделю (без текста рассказа)
 }

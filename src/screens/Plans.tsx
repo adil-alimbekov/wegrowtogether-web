@@ -31,7 +31,9 @@ export function Plans() {
       {year && <p className="small plan-save">{t.pl_save} · ≈ {som(Math.round(PRICE[p].year / 12), lang)} {t.pl_som} {t.pl_month}</p>}
       <p className="small" style={{ fontWeight: 600 }}>{inc}</p>
       <ul className="vlist">{list.map(x => <li key={x}><ICheck />{x}</li>)}</ul>
-      {wanted === p ? <p className="note" role="status">{t.pl_want_done}</p>
+      {cur === p ? <p className="note" role="status">{st.plan?.until ? (lang === 'kg' ? `${new Date(st.plan.until).toLocaleDateString('ky-KG')} чейин ачык` : `Открыт до ${new Date(st.plan.until).toLocaleDateString('ru-RU')}`) : (lang === 'kg' ? 'Ачык' : 'Открыт')}</p>
+        : cur === 'best' ? null
+        : wanted === p ? <p className="note" role="status">{t.pl_want_done}</p>
         : <button className={'btn ' + (hi ? 'btn-primary' : 'btn-ghost')} onClick={() => want(p)}>{t.pl_want}</button>}
     </section>
   )
