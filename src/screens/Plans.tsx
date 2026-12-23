@@ -1,7 +1,8 @@
 // Страница тарифов и заглушка «Доступно в подписке».
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { FEATURE_PLAN, PRICE, activePlan, type Feature, type Plan } from '../lib/plan'
-import { sendBetaFeedback } from '../lib/backend'
+import { payEnabled, paymentStatus, sendBetaFeedback, startPay } from '../lib/backend'
+import { go } from '../lib/router'
 import { useStore } from '../lib/store'
 import { useT } from '../lib/useT'
 import { fmt } from '../i18n'
@@ -17,6 +18,36 @@ export function Plans() {
   const cur = activePlan(st)
   const [year, setYear] = useState(true)
   const [wanted, setWanted] = useState<Plan | null>(null)
+  const [canPay, setCanPay] = useState(false)
+  const [busy, setBusy] = useState<Plan | null>(null)
+  const [payMsg, setPayMsg] = useState('')
+  const paidId = new URLSearchParams(location.search).get('paid')
+  useEffect(() => { payEnabled().then(setCanPay) }, [])
+  // Возврат со страницы Finik: ждём вебхук до 2 минут.
+  useEffect(() => {
+    if (!paidId) return
+    let n = 0, stop = false
+    setPayMsg(t.pl_pay_wait)
+    const tick = async () => {
+      if (stop) return
+      const s = await paymentStatus(paidId)
+      if (s === 'paid') return setPayMsg(t.pl_pay_ok)
+      if (s === 'short') return setPayMsg(t.pl_pay_short)
+      if (++n >= 40) return setPayMsg(t.pl_pay_slow)
+      setTimeout(tick, 3000)
+    }
+    tick()
+    return () => { stop = true }
+  }, [paidId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pay = async (p: Exclude<Plan, 'free'>) => {
+    if (!st.user) { go('/login'); return }
+    setBusy(p); setPayMsg('')
+    const r = await startPay(p, year ? 'year' : 'month', lang)
+    if ('url' in r) { location.href = r.url; return }
+    setBusy(null)
+    if (r.error === 'auth') go('/login')
+    else setPayMsg(r.error === 'rate' ? t.pl_pay_rate : t.pl_pay_err)
+  }
   const want = async (p: Exclude<Plan, 'free'>) => {
     await sendBetaFeedback({ kind: 'idea', message: `Заявка на тариф: ${p === 'good' ? 'Хорошие родители' : 'Лучшие родители'}, ${year ? 'год' : 'месяц'}`, page: '/plans', lang })
     setWanted(p)
@@ -33,6 +64,7 @@ export function Plans() {
       <ul className="vlist">{list.map(x => <li key={x}><ICheck />{x}</li>)}</ul>
       {cur === p ? <p className="note" role="status">{st.plan?.until ? (lang === 'kg' ? `${new Date(st.plan.until).toLocaleDateString('ky-KG')} чейин ачык` : `Открыт до ${new Date(st.plan.until).toLocaleDateString('ru-RU')}`) : (lang === 'kg' ? 'Ачык' : 'Открыт')}</p>
         : cur === 'best' ? null
+        : canPay ? <button className={'btn ' + (hi ? 'btn-primary' : 'btn-ghost')} disabled={!!busy} aria-busy={busy === p} onClick={() => pay(p)}>{st.user ? `${t.pl_pay} ${som(year ? PRICE[p].year : PRICE[p].month, lang)} ${t.pl_som}` : t.pl_pay_login}</button>
         : wanted === p ? <p className="note" role="status">{t.pl_want_done}</p>
         : <button className={'btn ' + (hi ? 'btn-primary' : 'btn-ghost')} onClick={() => want(p)}>{t.pl_want}</button>}
     </section>
@@ -42,6 +74,8 @@ export function Plans() {
       <div className="wrap">
         <header className="page-h"><h1>{t.pl_title}</h1><p className="lead">{t.pl_lead}</p></header>
 
+
+        {payMsg && <p className="note" role="status" aria-live="polite" style={{ marginBottom: 16 }}>{payMsg}</p>}
 
         <div className="seg plan-seg" role="group" aria-label={t.pl_title}>
           <button aria-pressed={!year} onClick={() => setYear(false)}>{t.pl_per_month}</button>
@@ -57,7 +91,7 @@ export function Plans() {
           <Paid p="good" title={t.pl_good} inc={t.pl_includes_good} list={t.pl_f_good} hi />
           <Paid p="best" title={t.pl_best} inc={t.pl_includes_best} list={t.pl_f_best} />
         </div>
-        <p className="small" style={{ marginTop: 18 }}>{t.pl_pay_soon}</p>
+        <p className="small" style={{ marginTop: 18 }}>{canPay ? t.pl_pay_note : t.pl_pay_soon}</p>
       </div>
     </main>
   )
