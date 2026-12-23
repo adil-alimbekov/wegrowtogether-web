@@ -36,7 +36,7 @@ export default function App() {
   const flow = ['register', 'login', 'status', 'story', 'confirm', 'picks', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
   let screen
   if (needUser && !user) screen = <S.Register />
-  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test', 'join', 'kids', 'plans', 'my-plan', 'community', 'moderate'].includes(sec)) screen = <S.Register key="finish" finish />
+  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'offer', 'payment', 'contacts', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test', 'join', 'kids', 'plans', 'my-plan', 'community', 'moderate'].includes(sec)) screen = <S.Register key="finish" finish />
   else if (route === 'login') screen = user && onboarded ? <S.Today /> : <S.Register key="login" login />
   else if (route === 'register') screen = user ? (onboarded ? <S.Today /> : <S.Status />) : <S.Register />
   else if (route === 'status') screen = <S.Status />
@@ -65,6 +65,7 @@ export default function App() {
   else if (route === 'pregnancy') screen = <S.PregnancyForm />
   else if (route === 'sos') screen = <S.Sos />
   else if (route === 'privacy') screen = <S.Privacy />
+  else if (route === 'offer' || route === 'payment' || route === 'contacts') screen = <S.Legal key={route} doc={route} />
   else if (sec === 'situations') screen = param ? <S.SituationPage key={param} slug={param} /> : <S.SituationsList />
   else if (sec === 'growth') screen = <S.Growth key={param} param={param} />
   else if (sec === 'guides') screen = param ? <S.GuidePage key={param} slug={param} /> : <S.GuidesList />

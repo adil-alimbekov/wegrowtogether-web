@@ -91,6 +91,9 @@ export function Plans() {
           <Paid p="best" title={t.pl_best} inc={t.pl_includes_best} list={t.pl_f_best} />
         </div>
         <p className="small" style={{ marginTop: 18 }}>{canPay ? t.pl_pay_note : t.pl_pay_soon}</p>
+        <p className="small">{lang === 'kg'
+          ? <>Төлөө менен <a className="link" href="/offer">ачык офертаны</a> кабыл аласыз. <a className="link" href="/payment">Төлөм жана кайтаруу</a> · <a className="link" href="/contacts">Байланыш</a></>
+          : <>Оплачивая, вы принимаете <a className="link" href="/offer">публичную оферту</a>. <a className="link" href="/payment">Оплата и возврат</a> · <a className="link" href="/contacts">Контакты</a></>}</p>
       </div>
     </main>
   )
