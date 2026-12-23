@@ -372,3 +372,26 @@ export async function paymentStatus(id: string): Promise<string | null> {
   if (data === 'paid') await pullAll().catch(() => {})
   return (data as string | null) ?? null
 }
+
+// ── Панель владельца (/admin). Всё проверяет база: не-админ получает «forbidden».
+export async function adminIs(): Promise<boolean> {
+  if (!sb) return false
+  const { data, error } = await sb.rpc('admin_is')
+  return !error && data === true
+}
+export type AdminStats = Record<'users' | 'users_7d' | 'onboarded' | 'families' | 'children' | 'pregnancies' | 'plans_good' | 'plans_best' | 'paid_30d' | 'feedback' | 'feedback_7d' | 'community_pending', number>
+export type AdminFeedback = { created_at: string; kind: string; message: string; page: string | null; contact: string | null; lang: string | null; email: string | null }
+export type AdminPayment = { created_at: string; tier: string; period: string; amount: number; status: string; paid_at: string | null; email: string | null }
+export type AdminSub = { tier: string; starts_at: string; until: string | null; source: string; note: string | null; emails: string | null }
+async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  if (!sb) throw new Error('offline')
+  const { data, error } = await sb.rpc(fn, args)
+  if (error) throw error
+  return data as T
+}
+export const adminStats = () => rpc<AdminStats>('admin_stats')
+export const adminFeedback = (limit = 100) => rpc<AdminFeedback[]>('admin_feedback', { p_limit: limit })
+export const adminPayments = (limit = 100) => rpc<AdminPayment[]>('admin_payments', { p_limit: limit })
+export const adminSubs = () => rpc<AdminSub[]>('admin_subscriptions')
+export const adminGrant = (email: string, tier: 'good' | 'best', days: number | null, note?: string) => rpc<string>('admin_grant', { p_email: email, p_tier: tier, p_days: days, p_note: note || null })
+export const adminRevoke = (email: string) => rpc<number>('admin_revoke', { p_email: email })
