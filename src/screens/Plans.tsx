@@ -123,3 +123,49 @@ export function LockCard({ need, inline, note, title }: { need: Plan; inline?: b
   if (inline) return body
   return <main id="main" className="page"><div className="wrap narrow">{title && <header className="page-h"><h1>{title}</h1></header>}{body}</div></main>
 }
+
+const daysLeft = (until?: string, now = Date.now()) => (until ? Math.ceil((Date.parse(until) - now) / 86400_000) : Infinity)
+const fmtDate = (iso: string, lang: 'ru' | 'kg') => new Date(iso).toLocaleDateString(lang === 'kg' ? 'ky-KG' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
+
+/** «Мой тариф» в профиле семьи. */
+export function MyPlanCard() {
+  const { t, lang } = useT()
+  const st = useStore(s => s)
+  const cur = activePlan(st)
+  const name = cur === 'best' ? t.pl_best : cur === 'good' ? t.pl_good : t.pl_free
+  const until = cur !== 'free' ? st.plan?.until : undefined
+  const left = daysLeft(until)
+  return (
+    <section className="full panel stack" style={{ gap: 8 }} aria-labelledby="my-plan-h">
+      <div className="section-h" style={{ margin: 0 }}>
+        <h2 id="my-plan-h" style={{ fontSize: 22 }}>{lang === 'kg' ? 'Менин тарифим' : 'Мой тариф'}</h2>
+        <a className={'btn btn-sm ' + (cur === 'free' || left <= 7 ? 'btn-primary' : 'btn-ghost')} href="/plans">
+          {cur === 'free' ? (lang === 'kg' ? 'Тарифтер' : 'Тарифы') : left <= 7 ? (lang === 'kg' ? 'Узартуу' : 'Продлить') : (lang === 'kg' ? 'Толугураак' : 'Подробнее')}
+        </a>
+      </div>
+      <p style={{ margin: 0 }}><b>{name}</b>{cur !== 'free' && (until
+        ? <span className="small"> · {lang === 'kg' ? `${fmtDate(until, lang)} чейин` : `до ${fmtDate(until, lang)}`}</span>
+        : <span className="small"> · {lang === 'kg' ? 'мөөнөтсүз' : 'бессрочно'}</span>)}</p>
+      <p className="small" style={{ margin: 0 }}>{cur === 'free'
+        ? (lang === 'kg' ? 'SOS, 10 кеңеш, 7 жашка чейинки «Өсөбүз» жана гайддар ар дайым акысыз.' : 'SOS, 10 разборов, «Растём» до 7 лет и гайды всегда бесплатны.')
+        : (lang === 'kg' ? 'Тариф бүт үй-бүлөгө ачык. Автоматтык төлөм жок: мөөнөт бүткөндө өзүңүз узартасыз.' : 'Тариф открыт для всей семьи. Автосписаний нет: когда срок закончится, продлите сами.')}</p>
+    </section>
+  )
+}
+
+/** Напоминание за 3 дня до конца оплаченного тарифа. */
+export function PlanEndingNote() {
+  const { lang } = useT()
+  const st = useStore(s => s)
+  const cur = activePlan(st)
+  const until = st.plan?.until
+  const left = daysLeft(until)
+  if (cur === 'free' || !until || left > 3) return null
+  const when = left <= 1 ? (lang === 'kg' ? 'эртең' : 'завтра') : lang === 'kg' ? `${left} күндөн кийин` : `через ${left} дня`
+  return (
+    <div className="note row" role="status" style={{ justifyContent: 'space-between', marginBottom: 16, gap: 12 }}>
+      <span>{lang === 'kg' ? `Тарифиңиз ${when} бүтөт.` : `Ваш тариф закончится ${when}.`}</span>
+      <a className="btn btn-primary btn-sm" href="/plans">{lang === 'kg' ? 'Узартуу' : 'Продлить'}</a>
+    </div>
+  )
+}
