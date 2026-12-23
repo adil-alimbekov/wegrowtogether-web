@@ -12,7 +12,7 @@ const PLATFORM: Record<string, string> = { ios: 'iPhone · iPad', android: 'Andr
 const PC: Record<string, string> = { ios: 'var(--sky)', android: 'var(--sage)', any: 'var(--coral)' }
 
 export function GuidesList() {
-  const { t } = useT()
+  const { t, lang } = useT()
   useTitle(t.gd_title, t.gd_lead)
   const k = useKg()
   return (
@@ -21,6 +21,7 @@ export function GuidesList() {
         <header className="page-h">
           <h1>{t.gd_title}</h1>
           <p className="lead">{t.gd_lead}</p>
+          <a className="more-link" href="/watch">{lang === 'kg' ? 'Эмне көрүү керек: ар бир жашка мультфильмдер' : 'Что смотреть: мультфильмы по возрасту'}</a>
         </header>
         <div className="sit-grid">
           {GUIDES.map(raw => locGuide(raw, k)).map(g => (
