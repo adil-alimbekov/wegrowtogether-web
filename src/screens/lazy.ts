@@ -11,7 +11,7 @@ const M = {
   Calendar: () => import('./Calendar'), Ideas: () => import('./Ideas'), Extras: () => import('./Extras'),
   ParentTest: () => import('./ParentTest'), Feedback: () => import('./Feedback'), FamilyShare: () => import('./FamilyShare'),
   Kids: () => import('./Kids'), ChildForm: () => import('./ChildForm'), Sos: () => import('./Sos'),
-  Community: () => import('./Community'), MyPlan: () => import('./MyPlan'), Legal: () => import('./Legal'), Admin: () => import('./Admin'),
+  Community: () => import('./Community'), MyPlan: () => import('./MyPlan'), Legal: () => import('./Legal'), Admin: () => import('./Admin'), Watch: () => import('./Watch'),
 }
 type Mod = keyof typeof M
 
@@ -31,7 +31,7 @@ export const ParentTest = L('ParentTest', 'ParentTest'), Feedback = L('Feedback'
 export const Kids = L('Kids', 'Kids'), ChildForm = L('ChildForm', 'ChildForm'), PregnancyForm = L('ChildForm', 'PregnancyForm')
 export const Privacy = L('Sos', 'Privacy'), Sos = L('Sos', 'Sos')
 export const Community = L('Community', 'Community'), CommunityThread = L('Community', 'CommunityThread'), Moderate = L('Community', 'Moderate')
-export const MyPlanPage = L('MyPlan', 'MyPlanPage'), Legal = L('Legal', 'Legal'), Admin = L('Admin', 'Admin')
+export const MyPlanPage = L('MyPlan', 'MyPlanPage'), Legal = L('Legal', 'Legal'), Admin = L('Admin', 'Admin'), Watch = L('Watch', 'Watch')
 
 const BY_SEC: Record<string, Mod> = {
   '': 'Landing', register: 'Register', login: 'Register', status: 'Status', story: 'Story', confirm: 'Confirm', picks: 'Picks',
@@ -39,7 +39,7 @@ const BY_SEC: Record<string, Mod> = {
   calendar: 'Calendar', ideas: 'Ideas', library: 'Extras', clubs: 'Extras', habits: 'Extras', more: 'Extras',
   'parent-test': 'ParentTest', feedback: 'Feedback', join: 'FamilyShare', kids: 'Kids', pregnancy: 'ChildForm',
   sos: 'Sos', privacy: 'Sos', community: 'Community', moderate: 'Community', 'my-plan': 'MyPlan',
-  offer: 'Legal', payment: 'Legal', contacts: 'Legal', admin: 'Admin',
+  offer: 'Legal', payment: 'Legal', contacts: 'Legal', admin: 'Admin', watch: 'Watch',
 }
 /** Заранее загрузить экран текущего адреса (и «Сегодня» для вошедших — туда ведут многие адреса). */
 export function preloadRoute(path: string, signedIn: boolean): Promise<unknown> {

@@ -165,7 +165,7 @@ export function Habits() {
 }
 
 export function More() {
-  const { t } = useT()
+  const { t, lang } = useT()
   useTitle(t.more_title)
   const user = useStore(s => s.user)
   const onboarded = useStore(s => s.onboarded)
@@ -177,6 +177,7 @@ export function More() {
     ['/kids', t.kids_t, <IKids />, t.kids_d],
     ['/ideas', t.id_title, <IIdea />, t.id_lead],
     ['/guides', t.gd_title, <IPhone />, t.gd_lead],
+    ['/watch', lang === 'kg' ? 'Эмне көрүү керек' : 'Что смотреть', <IStar />, lang === 'kg' ? 'Ар бир жашка мультфильмдер жана экран убактысы' : 'Мультфильмы по возрасту и сколько экрана нормально'],
     ['/clubs', t.cl_title, <IGrow />, t.cl_lead],
     ['/habits', t.hb_title, <ICal />, t.hb_lead],
     ['/library', t.lib_title, <IBook />, t.lib_lead],

@@ -36,7 +36,7 @@ export default function App() {
   const flow = ['register', 'login', 'status', 'story', 'confirm', 'picks', 'child-new', 'pregnancy'].includes(route) || route.startsWith('child-')
   let screen
   if (needUser && !user) screen = <S.Register />
-  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'offer', 'payment', 'contacts', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test', 'join', 'kids', 'plans', 'my-plan', 'community', 'moderate', 'admin'].includes(sec)) screen = <S.Register key="finish" finish />
+  else if (LIVE && user && !agreed && !['', 'sos', 'privacy', 'offer', 'payment', 'contacts', 'situations', 'growth', 'guides', 'ideas', 'library', 'clubs', 'habits', 'more', 'feedback', 'parent-test', 'join', 'kids', 'plans', 'my-plan', 'community', 'moderate', 'admin', 'watch'].includes(sec)) screen = <S.Register key="finish" finish />
   else if (route === 'login') screen = user && onboarded ? <S.Today /> : <S.Register key="login" login />
   else if (route === 'register') screen = user ? (onboarded ? <S.Today /> : <S.Status />) : <S.Register />
   else if (route === 'status') screen = <S.Status />
@@ -59,6 +59,7 @@ export default function App() {
   else if (sec === 'community' && param) screen = <Gate f="community" title={t.cm_title}><S.CommunityThread id={param} /></Gate>
   else if (route === 'moderate') screen = <S.Moderate />
   else if (route === 'admin') screen = <S.Admin />
+  else if (route === 'watch') screen = <S.Watch />
   else if (route === 'my-plan') screen = <Gate f="voice_plan" title={t.mp_title}><S.MyPlanPage /></Gate>
   else if (sec === 'join' && param) screen = <S.Join key={param} code={param} />
   else if (route === 'child-new') screen = <S.ChildForm key="new" />

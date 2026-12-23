@@ -10,6 +10,7 @@ import { HABITS } from '../src/content/habits.ts'
 import { dict } from '../src/i18n.ts'
 const ru = dict.ru
 import { LEGAL } from '../src/content/legal.ts'
+import { WATCH, WATCH_LEAD, WATCH_RULES } from '../src/content/watch.ts'
 import { ogPng } from './og.mts'
 import { FREE_SITUATIONS, FREE_GROWTH_MAX_AGE, FREE_IDEAS, PRICE } from '../src/lib/plan.ts'
 
@@ -71,6 +72,7 @@ page('plans', ru.pl_title, ru.pl_lead, `<h1>${esc(ru.pl_title)}</h1><p>${esc(ru.
 page('feedback', ru.fb_title, ru.fb_lead, `<h1>${esc(ru.fb_title)}</h1><p>${esc(ru.fb_lead)}</p>`)
 page('more', ru.more_title, ru.more_lead, `<h1>${esc(ru.more_title)}</h1>`)
 for (const [k, d] of Object.entries(LEGAL.ru)) page(k, d.title, d.lead, `<h1>${esc(d.title)}</h1><p>${esc(d.lead)}</p><p>${esc(d.draft)}</p>` + d.sections.map(x => `<h2>${esc(x.h)}</h2>` + x.p.map(p => `<p>${esc(p)}</p>`).join('')).join(''))
+page('watch', 'Что смотреть: мультфильмы по возрасту', WATCH_LEAD.ru, '<h1>Что смотреть</h1>' + WATCH.map(w => `<h2>${esc(w.label.ru)}</h2><p>${esc(w.limit.ru)}</p>` + ul(w.titles.map(x => `${x.name} — ${x.note.ru}`))).join('') + '<h2>Как выбирать и смотреть</h2>' + ul(WATCH_RULES.map(r => r.ru)))
 page('sos', 'SOS', 'Номера экстренных служб Кыргызстана и первые шаги, если ребёнок заболел, пропал или в опасности.', '<h1>SOS</h1><p>103 — скорая, 102 — милиция, 101 — пожарная, 112 — служба спасения, 111 — детский телефон доверия.</p>')
 
 writeFileSync(dist + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`)
