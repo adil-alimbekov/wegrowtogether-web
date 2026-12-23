@@ -719,3 +719,10 @@ a.cm-card:hover { box-shadow: var(--sh2, var(--sh)); }
 .cm-form .field > span:first-child { font-weight: 600; }
 .share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 .share-menu { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.adm-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; }
+.adm-tile b { font-family: var(--head); font-size: 26px; }
+.adm-row { padding: 12px 16px; gap: 10px; flex-wrap: wrap; }
+.adm-table { display: grid; gap: 8px; }
+.topnav a, .hdr .btn { white-space: nowrap; }
+@media (min-width: 900px) and (max-width: 1179px) { .hdr .btn-primary.cta-sm { display: none; } }
