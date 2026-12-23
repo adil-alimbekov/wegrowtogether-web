@@ -8,6 +8,7 @@ import { useStore, withdrawConsent, type ConsentType } from '../lib/store'
 import { LIVE, deleteAccount, signOut } from '../lib/backend'
 import { useT } from '../lib/useT'
 import { FamilyAdults } from './FamilyShare'
+import { MyPlanCard } from './Plans'
 
 export function Family() {
   const { t, lang } = useT()
@@ -70,6 +71,8 @@ export function Family() {
               </div>
             ) : <div className="empty">{t.f_prenatal}</div>}
           </section>
+
+          <MyPlanCard />
 
           <FamilyAdults />
 

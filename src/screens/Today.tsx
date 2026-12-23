@@ -19,6 +19,7 @@ import { IdeaCard, ideaOfDay } from './Ideas'
 import { locMilestone, useKg } from '../content/l10n'
 import { useState } from 'react'
 import { PlanToday } from './MyPlan'
+import { PlanEndingNote } from './Plans'
 
 export function Today() {
   const { t, lang } = useT()
@@ -42,6 +43,7 @@ export function Today() {
   return (
     <main id="main" className="page">
       <div className="wrap">
+        <PlanEndingNote />
         <header className="page-h">
           <h1>{fmt(t.td_hi, { name: s.user?.name ?? '' })}</h1>
           <p className="lead">{t.td_lead}</p>

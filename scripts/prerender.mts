@@ -9,6 +9,7 @@ import { CLUBS } from '../src/content/clubs.ts'
 import { HABITS } from '../src/content/habits.ts'
 import { dict } from '../src/i18n.ts'
 const ru = dict.ru
+import { LEGAL } from '../src/content/legal.ts'
 import { FREE_SITUATIONS, FREE_GROWTH_MAX_AGE, FREE_IDEAS, PRICE } from '../src/lib/plan.ts'
 
 const SITE = 'https://wegrowtogether-web.vercel.app'
@@ -61,6 +62,7 @@ page('parent-test', ru.pt_title, ru.pt_lead, `<h1>${esc(ru.pt_title)}</h1><p>${e
 page('plans', ru.pl_title, ru.pl_lead, `<h1>${esc(ru.pl_title)}</h1><p>${esc(ru.pl_lead)}</p><h2>${esc(ru.pl_free)}</h2>${ul(ru.pl_f_free)}<h2>${esc(ru.pl_good)} — ${PRICE.good.month} сом в месяц, ${PRICE.good.year} сом в год</h2>${ul(ru.pl_f_good)}<h2>${esc(ru.pl_best)} — ${PRICE.best.month} сом в месяц, ${PRICE.best.year} сом в год</h2>${ul(ru.pl_f_best)}`)
 page('feedback', ru.fb_title, ru.fb_lead, `<h1>${esc(ru.fb_title)}</h1><p>${esc(ru.fb_lead)}</p>`)
 page('more', ru.more_title, ru.more_lead, `<h1>${esc(ru.more_title)}</h1>`)
+for (const [k, d] of Object.entries(LEGAL.ru)) page(k, d.title, d.lead, `<h1>${esc(d.title)}</h1><p>${esc(d.lead)}</p><p>${esc(d.draft)}</p>` + d.sections.map(x => `<h2>${esc(x.h)}</h2>` + x.p.map(p => `<p>${esc(p)}</p>`).join('')).join(''))
 page('sos', 'SOS', 'Номера экстренных служб Кыргызстана и первые шаги, если ребёнок заболел, пропал или в опасности.', '<h1>SOS</h1><p>103 — скорая, 102 — милиция, 101 — пожарная, 112 — служба спасения, 111 — детский телефон доверия.</p>')
 
 writeFileSync(dist + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`)

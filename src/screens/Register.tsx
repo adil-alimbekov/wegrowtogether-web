@@ -22,6 +22,9 @@ function Consent({ id, short, full, req, checked, onChange, note }: { id: string
 export function Register({ login = false, finish = false }: { login?: boolean; finish?: boolean }) {
   const { t, lang } = useT()
   const canPhone = !LIVE || PHONE_AUTH
+  // Пока нет своего SMTP, Supabase шлёт стандартное письмо со ссылкой, без кода (VITE_OTP_CODE=1 — когда подключён Resend и шаблон с кодом).
+  const linkOnly = LIVE && import.meta.env.VITE_OTP_CODE !== '1'
+  const [showCode, setShowCode] = useState(false)
   const [name, setName] = useState(() => getState().user?.name ?? '')
   const [method, setMethod] = useState<'phone' | 'email'>(canPhone && !LIVE ? 'phone' : 'email')
   const [contact, setContact] = useState(method === 'phone' ? '+996 ' : '')
@@ -33,8 +36,8 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
   const [cool, setCool] = useState(0) // секунд до повторной отправки
   useEffect(() => { if (cool <= 0) return; const id = setTimeout(() => setCool(x => x - 1), 1000); return () => clearTimeout(id) }, [cool])
   const L = lang === 'ru'
-    ? { login_t: 'Вход', login_lead: 'Пришлём код на почту, пароль не нужен.', login_btn: 'Войти', sent: 'Письмо отправлено. Нажмите кнопку в письме или введите код, если он там есть. Проверьте и папку «Спам».', expired: 'Ссылка из письма устарела или уже использована. Запросите новую.', fin_t: 'Почти готово', fin_lead: 'Вы вошли. Осталось представиться и отметить согласия.', bad: 'Код не подошёл или устарел. Запросите новый.', fail: 'Не получилось отправить код. Попробуйте через минуту.', have: 'Уже есть профиль? Войти', no: 'Нет профиля? Создать', code_hint: 'Код из письма, 6 цифр.', rate: 'Сейчас отправлено слишком много писем. Подождите около часа или войдите по коду из письма, которое уже пришло.', wait: 'Новое письмо можно запросить через {n} сек.', bad_contact: 'Проверьте адрес почты: похоже, в нём ошибка.', offline: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', server: 'Сервис писем сейчас не отвечает. Попробуйте через несколько минут.', again: 'Отправить ещё раз', again_in: 'Ещё раз через {n} с' }
-    : { login_t: 'Кирүү', login_lead: 'Почтаңызга код жиберебиз, сырсөз керек эмес.', login_btn: 'Кирүү', sent: 'Кат жөнөтүлдү. Каттагы баскычты басыңыз же код болсо, аны жазыңыз. «Спам» папкасын да текшериңиз.', expired: 'Каттагы шилтеме эскирген же колдонулган. Жаңысын сураңыз.', fin_t: 'Дээрлик даяр', fin_lead: 'Сиз кирдиңиз. Атыңызды жазып, макулдуктарды белгилеңиз.', bad: 'Код туура эмес же эскирген. Жаңысын сураңыз.', fail: 'Код жөнөтүлгөн жок. Бир мүнөттөн кийин аракет кылыңыз.', have: 'Профилиңиз барбы? Кирүү', no: 'Профиль жокпу? Түзүү', code_hint: 'Каттагы 6 сандуу код.', rate: 'Азыр өтө көп кат жөнөтүлдү. Бир саатча күтүңүз же келген каттагы код менен кириңиз.', wait: 'Жаңы катты {n} секунддан кийин сураса болот.', bad_contact: 'Почтанын дарегин текшериңиз: катасы бар окшойт.', offline: 'Сервер менен байланыш жок. Интернетти текшерип, кайра аракет кылыңыз.', server: 'Кат кызматы азыр жооп бербей жатат. Бир нече мүнөттөн кийин аракет кылыңыз.', again: 'Кайра жөнөтүү', again_in: '{n} сек кийин кайра' }
+    ? { login_t: 'Вход', login_lead: linkOnly ? 'Пришлём на почту ссылку для входа, пароль не нужен.' : 'Пришлём код на почту, пароль не нужен.', get_link: 'Получить ссылку', link_sent: 'Письмо со ссылкой отправлено на {c}. Откройте его и нажмите «Войти» или ссылку в письме. Если письма нет пару минут — проверьте папку «Спам».', have_code: 'В письме есть код? Ввести код', login_btn: 'Войти', sent: 'Письмо отправлено. Нажмите кнопку в письме или введите код, если он там есть. Проверьте и папку «Спам».', expired: 'Ссылка из письма устарела или уже использована. Запросите новую.', fin_t: 'Почти готово', fin_lead: 'Вы вошли. Осталось представиться и отметить согласия.', bad: 'Код не подошёл или устарел. Запросите новый.', fail: 'Не получилось отправить код. Попробуйте через минуту.', have: 'Уже есть профиль? Войти', no: 'Нет профиля? Создать', code_hint: 'Код из письма, 6 цифр.', rate: 'Сейчас отправлено слишком много писем. Подождите около часа или войдите по ссылке из письма, которое уже пришло.', wait: 'Новое письмо можно запросить через {n} сек.', bad_contact: 'Проверьте адрес почты: похоже, в нём ошибка.', offline: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', server: 'Сервис писем сейчас не отвечает. Попробуйте через несколько минут.', again: 'Отправить ещё раз', again_in: 'Ещё раз через {n} с' }
+    : { login_t: 'Кирүү', login_lead: linkOnly ? 'Почтаңызга кирүү шилтемесин жиберебиз, сырсөз керек эмес.' : 'Почтаңызга код жиберебиз, сырсөз керек эмес.', get_link: 'Шилтеме алуу', link_sent: 'Шилтемеси бар кат {c} дарегине жөнөтүлдү. Катты ачып, «Кирүү» же шилтемени басыңыз. Бир-эки мүнөттө кат келбесе, «Спам» папкасын текшериңиз.', have_code: 'Катта код барбы? Кодду жазуу', login_btn: 'Кирүү', sent: 'Кат жөнөтүлдү. Каттагы баскычты басыңыз же код болсо, аны жазыңыз. «Спам» папкасын да текшериңиз.', expired: 'Каттагы шилтеме эскирген же колдонулган. Жаңысын сураңыз.', fin_t: 'Дээрлик даяр', fin_lead: 'Сиз кирдиңиз. Атыңызды жазып, макулдуктарды белгилеңиз.', bad: 'Код туура эмес же эскирген. Жаңысын сураңыз.', fail: 'Код жөнөтүлгөн жок. Бир мүнөттөн кийин аракет кылыңыз.', have: 'Профилиңиз барбы? Кирүү', no: 'Профиль жокпу? Түзүү', code_hint: 'Каттагы 6 сандуу код.', rate: 'Азыр өтө көп кат жөнөтүлдү. Бир саатча күтүңүз же келген каттагы шилтеме менен кириңиз.', wait: 'Жаңы катты {n} секунддан кийин сураса болот.', bad_contact: 'Почтанын дарегин текшериңиз: катасы бар окшойт.', offline: 'Сервер менен байланыш жок. Интернетти текшерип, кайра аракет кылыңыз.', server: 'Кат кызматы азыр жооп бербей жатат. Бир нече мүнөттөн кийин аракет кылыңыз.', again: 'Кайра жөнөтүү', again_in: '{n} сек кийин кайра' }
 
   const failText = (f: AuthFail) => f.kind === 'wait' ? L.wait.replace('{n}', String(f.seconds ?? 60)) : f.kind === 'bad_code' ? L.bad : f.kind === 'other' ? L.fail : L[f.kind]
   const contactOk = method === 'phone' ? contact.replace(/\D/g, '').length >= 12 : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.trim())
@@ -84,10 +87,16 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
           <label className="field"><span>{method === 'phone' ? t.reg_phone : t.reg_email}</span>
             <div className="two" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
               <input className="input" value={contact} onChange={x => { setContact(x.target.value); setCodeSent(false) }} inputMode={method === 'phone' ? 'tel' : 'email'} type={method === 'phone' ? 'tel' : 'email'} autoComplete={method === 'phone' ? 'tel' : 'email'} placeholder={method === 'phone' ? '+996 555 123 456' : 'name@mail.kg'} />
-              <button type="button" className="btn btn-soft" style={{ minHeight: 52, padding: '0 14px', fontSize: 15 }} disabled={!contactOk || busy || cool > 0 || (LIVE && !regOk)} onClick={send}>{cool > 0 ? L.again_in.replace('{n}', String(cool)) : codeSent ? L.again : t.reg_send_code}</button>
+              <button type="button" className="btn btn-soft" style={{ minHeight: 52, padding: '0 14px', fontSize: 15 }} disabled={!contactOk || busy || cool > 0 || (LIVE && !regOk)} onClick={send}>{cool > 0 ? L.again_in.replace('{n}', String(cool)) : codeSent ? L.again : linkOnly && method === 'email' ? L.get_link : t.reg_send_code}</button>
             </div>
           </label>
-          {codeSent && (
+          {codeSent && linkOnly && method === 'email' && (
+            <div className="note" role="status" aria-live="polite">
+              <p style={{ margin: 0 }}>{L.link_sent.replace('{c}', contact.trim())}</p>
+              {!showCode && <button type="button" className="link" style={{ marginTop: 8 }} onClick={() => setShowCode(true)}>{L.have_code}</button>}
+            </div>
+          )}
+          {codeSent && (!linkOnly || method !== 'email' || showCode) && (
             <label className="field"><span>{method === 'phone' ? t.reg_code : t.reg_code_email}</span>
               <input className="input" value={code} onChange={x => setCode(x.target.value.replace(/\D/g, '').slice(0, 8))} inputMode="numeric" autoComplete="one-time-code" placeholder={LIVE ? '000000' : '0000'} style={{ letterSpacing: '.3em', fontWeight: 600, maxWidth: 200 }} autoFocus />
               <span className="hint">{LIVE ? (method === 'email' ? L.sent : L.code_hint) : t.reg_code_hint}</span>
@@ -103,7 +112,7 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
           <Consent id="cE" short={t.cons_E_s} full={t.cons_E} req={false} checked={e} onChange={setE} note={t.cons_E_note} />
         </div>}
         {!login && !(b && c) && <p className="hint">{t.reg_need}</p>}
-        <button className="btn btn-primary btn-block" type="submit" disabled={!ready}>{busy ? '…' : login ? L.login_btn : t.reg_next}</button>
+        {!(linkOnly && !finish && method === 'email' && !showCode) && <button className="btn btn-primary btn-block" type="submit" disabled={!ready}>{busy ? '…' : login ? L.login_btn : t.reg_next}</button>}
         {LIVE && !finish && <a className="link" style={{ justifySelf: 'center' }} href={login ? '/register' : '/login'}>{login ? L.no : L.have}</a>}
       </form>
     </Flow>
