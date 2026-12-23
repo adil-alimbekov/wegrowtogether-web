@@ -1,3 +1,4 @@
+import { Share } from '../components/Share'
 import { MILESTONES, type MilestoneArea } from '../content'
 import { ageInMonths, formatAge } from '../lib/age'
 import { setFeedback, useStore } from '../lib/store'
@@ -76,6 +77,7 @@ function Year({ m: raw }: { m: (typeof MILESTONES)[number] }) {
             <h2>{m.title}</h2>
             <p className="lead">{m.lead}</p>
             {names.length > 0 && <p className="agebadge">{fmt(t.gr_now, { names: names.join(', ') })}</p>}
+            <Share title={m.title} text={m.lead} />
           </div>
           {!open ? <LockCard need="good" inline note={t.pl_lock_year} /> : <div className="year-grid">
             <div>

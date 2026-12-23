@@ -1,3 +1,4 @@
+import { Share } from '../components/Share'
 import { useEffect, useMemo, useState } from 'react'
 import { SITUATIONS, STAGE_ORDER, TOPICS, searchSituations, situationBySlug, situationsFor, type Situation, type Topic } from '../content'
 import { ageInMonths, stageOf, type Stage } from '../lib/age'
@@ -111,6 +112,7 @@ export function SituationPage({ slug }: { slug: string }) {
           </div>
           <h1>{s.title}</h1>
           <p className="art-short">{s.short}</p>
+          <Share title={s.title} text={s.short} />
         </header>
 
         <div className="art-body">
