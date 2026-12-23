@@ -6,7 +6,7 @@ import { fmt, type T } from '../i18n'
 import * as cm from '../lib/community'
 import { hasPII } from '../lib/community'
 import { scanCrisis, type CrisisFlag } from '../lib/crisis'
-import { LIVE } from '../lib/backend'
+import { LIVE, rememberReturn } from '../lib/backend'
 import { useTitle } from '../lib/meta'
 import { useStore } from '../lib/store'
 import { useT } from '../lib/useT'
@@ -54,7 +54,7 @@ export function Community() {
   useEffect(() => { if (access === 'ok') cm.isModerator().then(setMod) }, [access])
   const when = useWhen()
 
-  if (access === 'login') return <Shell title={t.cm_title} lead={t.cm_lead}><div className="panel stack"><p>{t.cm_login}</p><a className="btn btn-primary" href="/login">{t.nav_login}</a></div></Shell>
+  if (access === 'login') return <Shell title={t.cm_title} lead={t.cm_lead}><div className="panel stack"><p>{t.cm_login}</p><a className="btn btn-primary" href="/login" onClick={() => rememberReturn()}>{t.nav_login}</a></div></Shell>
   if (res && !res.ok && res.error === 'off') return <Shell title={t.cm_title} lead={t.cm_lead}><p className="note">{t.cm_off}</p><Rules /></Shell>
 
   return (
@@ -157,7 +157,7 @@ export function CommunityThread({ id }: { id: string }) {
   const root = res?.ok ? res.data.find(p => !p.replyTo) : undefined
   useTitle(root ? root.body.slice(0, 60) : t.cm_title)
   const when = useWhen()
-  if (access === 'login') return <Shell title={t.cm_title}><div className="panel stack"><p>{t.cm_login}</p><a className="btn btn-primary" href="/login">{t.nav_login}</a></div></Shell>
+  if (access === 'login') return <Shell title={t.cm_title}><div className="panel stack"><p>{t.cm_login}</p><a className="btn btn-primary" href="/login" onClick={() => rememberReturn()}>{t.nav_login}</a></div></Shell>
   const replies = res?.ok ? res.data.filter(p => p.replyTo) : []
   const Item = ({ p }: { p: cm.CPost }) => (
     <article className={'cm-card' + (p.replyTo ? ' reply' : '')}>
