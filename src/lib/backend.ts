@@ -17,6 +17,21 @@ let familyId: string | null = null
 let syncing = false // не отправлять обратно то, что только что загрузили
 
 export type Contact = { method: 'email' | 'phone'; value: string }
+
+/** Почему не получилось войти — чтобы показать человеку понятную причину, а не общую фразу. */
+export type AuthFail = { kind: 'rate' | 'wait' | 'bad_code' | 'bad_contact' | 'offline' | 'server' | 'other'; seconds?: number }
+export function authFail(e: unknown): AuthFail {
+  const x = e as { status?: number; code?: string; message?: string; name?: string }
+  const m = (x?.message ?? '').toLowerCase(), code = x?.code ?? ''
+  const wait = m.match(/after (\d+) seconds?/)
+  if (wait || code === 'over_request_rate_limit') return { kind: 'wait', seconds: wait ? Number(wait[1]) : 60 }
+  if (code.startsWith('over_') || x?.status === 429 || m.includes('rate limit')) return { kind: 'rate' }
+  if (code === 'otp_expired' || code === 'otp_disabled' || m.includes('token has expired') || m.includes('invalid')) return x?.status === 400 && m.includes('email') ? { kind: 'bad_contact' } : { kind: 'bad_code' }
+  if (code === 'email_address_invalid' || code === 'validation_failed' || m.includes('unable to validate email')) return { kind: 'bad_contact' }
+  if ((x?.status ?? 0) >= 500) return { kind: 'server' }
+  if (x?.name === 'AuthRetryableFetchError' || x?.status === 0 || m.includes('failed to fetch') || m.includes('network')) return { kind: 'offline' }
+  return { kind: 'other' }
+}
 const normPhone = (p: string) => '+' + p.replace(/\D/g, '')
 
 export async function sendCode(c: Contact) {
@@ -87,7 +102,7 @@ export async function pullAll() {
   const { data: fid, error } = await sb.rpc('ensure_family')
   if (error) throw error
   familyId = fid as string
-  const [p, ch, pg, cs, fb, ev, tl] = await Promise.all([
+  const [p, ch, pg, cs, fb, ev, tl, pl] = await Promise.all([
     sb.from('profiles').select('*').eq('user_id', u.user.id).single(),
     sb.from('children').select('*').eq('family_id', familyId).order('created_at'),
     sb.from('pregnancies').select('*').eq('family_id', familyId).maybeSingle(),
@@ -95,6 +110,7 @@ export async function pullAll() {
     sb.from('tip_feedback').select('tip_id,kind'),
     sb.from('family_events').select('*').eq('family_id', familyId).order('day'),
     sb.from('time_log').select('day,minutes,what').eq('user_id', u.user.id),
+    sb.rpc('my_plan'),
   ])
   const prof = p.data
   syncing = true
@@ -116,8 +132,16 @@ export async function pullAll() {
     // если таблиц календаря ещё нет на сервере, оставляем то, что есть в браузере
     events: ev.error ? s.events : (ev.data ?? []).map(e => ({ id: e.id, title: e.title, day: e.day, time: e.at_time ?? undefined, kind: e.kind, repeat: e.repeat, childId: e.child_id ?? undefined, note: e.note ?? undefined })),
     timeLog: tl.error ? s.timeLog : Object.fromEntries((tl.data ?? []).map(x => [x.day, { minutes: x.minutes, what: x.what ?? [] }])),
+    // тариф решает только сервер; если таблицы тарифов ещё нет — всё бесплатно
+    plan: planFromServer(pl.error ? null : pl.data),
   }))
   syncing = false
+}
+
+export function planFromServer(rows: unknown): State['plan'] {
+  const r = (Array.isArray(rows) ? rows[0] : rows) as { tier?: string; until?: string | null } | null | undefined
+  if (!r || (r.tier !== 'good' && r.tier !== 'best')) return undefined
+  return { tier: r.tier, until: r.until ?? undefined }
 }
 
 // Согласие A (cookies) живёт в браузере до входа, остальные — на сервере.

@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Flow } from '../components/Flow'
 import { getState, giveConsent, setState } from '../lib/store'
-import { LIVE, PHONE_AUTH, savePending, sendCode, verifyCode } from '../lib/backend'
+import { authFail, LIVE, PHONE_AUTH, savePending, sendCode, verifyCode, type AuthFail } from '../lib/backend'
 import { useT } from '../lib/useT'
 import { go } from '../lib/router'
 
@@ -30,10 +30,13 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
   const [b, setB] = useState(false), [c, setC] = useState(false), [e, setE] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(() => (location.search.includes('expired') ? 'expired' : ''))
+  const [cool, setCool] = useState(0) // секунд до повторной отправки
+  useEffect(() => { if (cool <= 0) return; const id = setTimeout(() => setCool(x => x - 1), 1000); return () => clearTimeout(id) }, [cool])
   const L = lang === 'ru'
-    ? { login_t: 'Вход', login_lead: 'Пришлём код на почту, пароль не нужен.', login_btn: 'Войти', sent: 'Письмо отправлено. Нажмите кнопку в письме или введите код, если он там есть. Проверьте и папку «Спам».', expired: 'Ссылка из письма устарела или уже использована. Запросите новую.', fin_t: 'Почти готово', fin_lead: 'Вы вошли. Осталось представиться и отметить согласия.', bad: 'Код не подошёл или устарел. Запросите новый.', fail: 'Не получилось отправить код. Попробуйте через минуту.', have: 'Уже есть профиль? Войти', no: 'Нет профиля? Создать', code_hint: 'Код из письма, 6 цифр.' }
-    : { login_t: 'Кирүү', login_lead: 'Почтаңызга код жиберебиз, сырсөз керек эмес.', login_btn: 'Кирүү', sent: 'Кат жөнөтүлдү. Каттагы баскычты басыңыз же код болсо, аны жазыңыз. «Спам» папкасын да текшериңиз.', expired: 'Каттагы шилтеме эскирген же колдонулган. Жаңысын сураңыз.', fin_t: 'Дээрлик даяр', fin_lead: 'Сиз кирдиңиз. Атыңызды жазып, макулдуктарды белгилеңиз.', bad: 'Код туура эмес же эскирген. Жаңысын сураңыз.', fail: 'Код жөнөтүлгөн жок. Бир мүнөттөн кийин аракет кылыңыз.', have: 'Профилиңиз барбы? Кирүү', no: 'Профиль жокпу? Түзүү', code_hint: 'Каттагы 6 сандуу код.' }
+    ? { login_t: 'Вход', login_lead: 'Пришлём код на почту, пароль не нужен.', login_btn: 'Войти', sent: 'Письмо отправлено. Нажмите кнопку в письме или введите код, если он там есть. Проверьте и папку «Спам».', expired: 'Ссылка из письма устарела или уже использована. Запросите новую.', fin_t: 'Почти готово', fin_lead: 'Вы вошли. Осталось представиться и отметить согласия.', bad: 'Код не подошёл или устарел. Запросите новый.', fail: 'Не получилось отправить код. Попробуйте через минуту.', have: 'Уже есть профиль? Войти', no: 'Нет профиля? Создать', code_hint: 'Код из письма, 6 цифр.', rate: 'Сейчас отправлено слишком много писем. Подождите около часа или войдите по коду из письма, которое уже пришло.', wait: 'Новое письмо можно запросить через {n} сек.', bad_contact: 'Проверьте адрес почты: похоже, в нём ошибка.', offline: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', server: 'Сервис писем сейчас не отвечает. Попробуйте через несколько минут.', again: 'Отправить ещё раз', again_in: 'Ещё раз через {n} с' }
+    : { login_t: 'Кирүү', login_lead: 'Почтаңызга код жиберебиз, сырсөз керек эмес.', login_btn: 'Кирүү', sent: 'Кат жөнөтүлдү. Каттагы баскычты басыңыз же код болсо, аны жазыңыз. «Спам» папкасын да текшериңиз.', expired: 'Каттагы шилтеме эскирген же колдонулган. Жаңысын сураңыз.', fin_t: 'Дээрлик даяр', fin_lead: 'Сиз кирдиңиз. Атыңызды жазып, макулдуктарды белгилеңиз.', bad: 'Код туура эмес же эскирген. Жаңысын сураңыз.', fail: 'Код жөнөтүлгөн жок. Бир мүнөттөн кийин аракет кылыңыз.', have: 'Профилиңиз барбы? Кирүү', no: 'Профиль жокпу? Түзүү', code_hint: 'Каттагы 6 сандуу код.', rate: 'Азыр өтө көп кат жөнөтүлдү. Бир саатча күтүңүз же келген каттагы код менен кириңиз.', wait: 'Жаңы катты {n} секунддан кийин сураса болот.', bad_contact: 'Почтанын дарегин текшериңиз: катасы бар окшойт.', offline: 'Сервер менен байланыш жок. Интернетти текшерип, кайра аракет кылыңыз.', server: 'Кат кызматы азыр жооп бербей жатат. Бир нече мүнөттөн кийин аракет кылыңыз.', again: 'Кайра жөнөтүү', again_in: '{n} сек кийин кайра' }
 
+  const failText = (f: AuthFail) => f.kind === 'wait' ? L.wait.replace('{n}', String(f.seconds ?? 60)) : f.kind === 'bad_code' ? L.bad : f.kind === 'other' ? L.fail : L[f.kind]
   const contactOk = method === 'phone' ? contact.replace(/\D/g, '').length >= 12 : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.trim())
   const codeOk = LIVE ? /^\d{6,8}$/.test(code) : /^\d{4}$/.test(code)
   const regOk = login || (name.trim().length > 0 && b && c)
@@ -43,7 +46,7 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
   async function send() {
     setErr(''); setBusy(true)
     if (LIVE) pending()
-    try { await sendCode({ method, value: contact }); setCodeSent(true) } catch { setErr(L.fail) } finally { setBusy(false) }
+    try { await sendCode({ method, value: contact }); setCodeSent(true); setCool(60) } catch (x) { const f = authFail(x); setErr(failText(f)); if (f.kind === 'wait') setCool(f.seconds ?? 60) } finally { setBusy(false) }
   }
 
   const submit = async (ev: FormEvent) => {
@@ -56,7 +59,7 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
     }
     setErr(''); setBusy(true)
     if (LIVE) pending()
-    try { await verifyCode({ method, value: contact }, code) } catch { setErr(L.bad); setBusy(false); return }
+    try { await verifyCode({ method, value: contact }, code) } catch (x) { const f = authFail(x); setErr(f.kind === 'offline' || f.kind === 'server' ? failText(f) : L.bad); setBusy(false); return }
     setBusy(false)
     if (login || LIVE) { go(getState().onboarded ? 'today' : 'status'); return }
     setState(s => ({ user: { name: name.trim(), contact: contact.trim(), method, createdAt: s.user?.createdAt ?? new Date().toISOString() } }))
@@ -81,7 +84,7 @@ export function Register({ login = false, finish = false }: { login?: boolean; f
           <label className="field"><span>{method === 'phone' ? t.reg_phone : t.reg_email}</span>
             <div className="two" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
               <input className="input" value={contact} onChange={x => { setContact(x.target.value); setCodeSent(false) }} inputMode={method === 'phone' ? 'tel' : 'email'} type={method === 'phone' ? 'tel' : 'email'} autoComplete={method === 'phone' ? 'tel' : 'email'} placeholder={method === 'phone' ? '+996 555 123 456' : 'name@mail.kg'} />
-              <button type="button" className="btn btn-soft" style={{ minHeight: 52, padding: '0 14px', fontSize: 15 }} disabled={!contactOk || busy || (LIVE && !regOk)} onClick={send}>{t.reg_send_code}</button>
+              <button type="button" className="btn btn-soft" style={{ minHeight: 52, padding: '0 14px', fontSize: 15 }} disabled={!contactOk || busy || cool > 0 || (LIVE && !regOk)} onClick={send}>{cool > 0 ? L.again_in.replace('{n}', String(cool)) : codeSent ? L.again : t.reg_send_code}</button>
             </div>
           </label>
           {codeSent && (
