@@ -1,7 +1,7 @@
 // Сервис-воркер: приложение и материалы открываются без интернета.
 // Страницы — «сначала сеть», при обрыве — из кэша; файлы сборки — из кэша.
 // Запросы к Supabase и API не кэшируем никогда (там личные данные).
-const V = 'wgt-v1'
+const V = 'wgt-v2'
 const SHELL = ['/', '/sos', '/situations', '/manifest.webmanifest', '/icon-192.png', '/mark-light.svg', '/mark-dark.svg']
 
 self.addEventListener('install', e => {
