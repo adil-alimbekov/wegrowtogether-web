@@ -100,25 +100,39 @@ export function Plans() {
 }
 
 /** Показывает детей, если функция доступна, иначе — понятную заглушку со ссылкой на тарифы. */
+// Что это за раздел — показываем на замке, чтобы было понятно, за что платить.
+const PITCH: Partial<Record<Feature, { ru: string; kg: string }>> = {
+  calendar: { ru: 'Дни рождения, кружки и врачи всей семьи в одном месте, с выгрузкой в календарь телефона, и «Время вместе» — сколько вы проводите с детьми.', kg: 'Бүт үй-бүлөнүн туулган күндөрү, ийримдери жана дарыгерлери бир жерде, телефон календарына жүктөө менен, жана «Бирге убакыт».' },
+  clubs: { ru: 'Подбор кружков по характеру и интересам ребёнка: что попробовать и как выбрать вместе с ним.', kg: 'Баланын мүнөзүнө жана кызыгуусуна жараша ийримдерди тандоо: эмнени байкап көрүү жана аны менен бирге кантип тандоо.' },
+  habits: { ru: 'Маленькие семейные привычки, правила и ритуалы, которые делают дом спокойнее: отметьте, что уже есть, и выберите одно новое на неделю.', kg: 'Үйдү тынчыраак кылган кичинекей үй-бүлөлүк адаттар, эрежелер жана салттар: барын белгилеп, жумага бир жаңысын тандаңыз.' },
+  parent_test: { ru: 'Как вы росли сами и что сейчас влияет на ваше воспитание. Не оценка и не диагноз, а ваши сильные стороны и где нужна поддержка.', kg: 'Өзүңүз кантип чоңойгонсуз жана азыр тарбияңызга эмне таасир этет. Баа да, диагноз да эмес — күчтүү жактарыңыз жана колдоо керек жерлер.' },
+  kids_mode: { ru: 'Экран для ребёнка 3–10 лет: «Как ты?», распорядок дня со звёздочками и таймер. Без рекламы и чатов.', kg: '3–10 жаштагы бала үчүн экран: «Кандайсың?», жылдызчалуу күн тартиби жана таймер. Жарнамасыз жана чатсыз.' },
+  community: { ru: 'Сообщество родителей под псевдонимами, с модерацией каждого сообщения: вопросы, опыт и поддержка без осуждения.', kg: 'Лакап ат менен ата-энелер коомчулугу, ар бир билдирүү модерацияланат: суроолор, тажрыйба жана колдоо.' },
+  voice_plan: { ru: 'Расскажите голосом, что происходит, — и получите план на неделю из 7 маленьких шагов. Рассказ не сохраняется.', kg: 'Эмне болуп жатканын үн менен айтып бериңиз — 7 кичинекей кадамдан турган жумалык план аласыз. Айтканыңыз сакталбайт.' },
+}
+
 export function Gate({ f, children, inline, title }: { f: Feature; children: ReactNode; inline?: boolean; title?: string }) {
+  const { lang } = useT()
   const ok = useStore(s => {
     const need = FEATURE_PLAN[f]
     const r = { free: 0, good: 1, best: 2 }
     return r[activePlan(s)] >= r[need]
   })
   if (ok) return <>{children}</>
-  return <LockCard need={FEATURE_PLAN[f]} inline={inline} title={title} />
+  return <LockCard need={FEATURE_PLAN[f]} inline={inline} title={title} note={PITCH[f]?.[lang]} />
 }
 
 export function LockCard({ need, inline, note, title }: { need: Plan; inline?: boolean; note?: string; title?: string }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const name = need === 'best' ? t.pl_best : t.pl_good
+  const from = som(Math.round(PRICE[need === 'best' ? 'best' : 'good'].year / 12), lang)
   const body = (
     <div className={'lock' + (inline ? ' inline' : '')}>
       <span className="lock-ic" aria-hidden="true">🔒</span>
       <div className="stack" style={{ gap: 4 }}>
         <b>{fmt(t.pl_lock_t, { p: name })}</b>
         {note && <span className="small">{note}</span>}
+        {!inline && <span className="small" style={{ fontWeight: 600 }}>{lang === 'kg' ? `жылдык төлөмдө айына ${from} сомдон, бүт үй-бүлө үчүн` : `от ${from} сом в месяц при оплате за год, для всей семьи`}</span>}
       </div>
       <a className="btn btn-primary btn-sm" href="/plans">{t.pl_lock_go}<IArrow /></a>
     </div>
