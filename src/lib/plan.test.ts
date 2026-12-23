@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activePlan, can, canGrowth, canIdea, canSituation, FREE_IDEAS, FREE_SITUATIONS, trialLeft } from './plan'
+import { activePlan, can, canGrowth, canIdea, canSituation, FREE_IDEAS, FREE_SITUATIONS } from './plan'
 import { SITUATIONS } from '../content'
 import { ACTIVITIES } from '../content/activities'
 
@@ -27,10 +27,14 @@ describe('тарифы', () => {
     expect(can(good, 'kids_mode')).toBe(false)
     expect(can(best, 'kids_mode') && can(best, 'caregivers') && can(best, 'calendar')).toBe(true)
   })
-  it('пробный период заканчивается сам', () => {
-    const trial = { plan: { tier: 'best' as const, trial: true, until: '2026-12-20T12:00:00Z' } }
-    expect(activePlan(trial, now)).toBe('best')
-    expect(trialLeft(trial, now)).toBe(7)
-    expect(activePlan(trial, Date.parse('2026-12-21T00:00:00Z'))).toBe('free')
+  it('пробного периода больше нет: старые пробные не открывают платное', () => {
+    const trial = { plan: { tier: 'best' as const, trial: true, until: '2026-12-30T12:00:00Z' } }
+    expect(activePlan(trial, now)).toBe('free')
+    expect(can(trial, 'kids_mode') || can(trial, 'calendar')).toBe(false)
+  })
+  it('оплаченный тариф истекает', () => {
+    const paid = { plan: { tier: 'good' as const, until: '2026-12-20T12:00:00Z' } }
+    expect(activePlan(paid, now)).toBe('good')
+    expect(activePlan(paid, Date.parse('2026-12-21T00:00:00Z'))).toBe('free')
   })
 })

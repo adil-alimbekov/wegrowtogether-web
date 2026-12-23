@@ -1,6 +1,6 @@
 // Страница тарифов и заглушка «Доступно в подписке».
 import { useState, type ReactNode } from 'react'
-import { FEATURE_PLAN, PRICE, activePlan, startTrial, trialLeft, type Feature, type Plan } from '../lib/plan'
+import { FEATURE_PLAN, PRICE, activePlan, type Feature, type Plan } from '../lib/plan'
 import { sendBetaFeedback } from '../lib/backend'
 import { useStore } from '../lib/store'
 import { useT } from '../lib/useT'
@@ -15,7 +15,6 @@ export function Plans() {
   useTitle(t.pl_title, t.pl_lead)
   const st = useStore(s => s)
   const cur = activePlan(st)
-  const left = trialLeft(st)
   const [year, setYear] = useState(true)
   const [wanted, setWanted] = useState<Plan | null>(null)
   const want = async (p: Exclude<Plan, 'free'>) => {
@@ -41,11 +40,6 @@ export function Plans() {
       <div className="wrap">
         <header className="page-h"><h1>{t.pl_title}</h1><p className="lead">{t.pl_lead}</p></header>
 
-        <div className="trial-box">
-          {left > 0 ? <b>{fmt(t.pl_trial_on, { n: left })}</b>
-            : st.trialUsed ? <span className="small">{t.pl_trial_used}</span>
-            : <><button className="btn btn-primary" onClick={startTrial}>{t.pl_trial}</button><span className="small">{t.pl_trial_note}</span></>}
-        </div>
 
         <div className="seg plan-seg" role="group" aria-label={t.pl_title}>
           <button aria-pressed={!year} onClick={() => setYear(false)}>{t.pl_per_month}</button>

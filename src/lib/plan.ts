@@ -1,7 +1,7 @@
 // Тарифы: Бесплатно / Хорошие родители / Лучшие родители.
 // Решение Adil 2026-12-13. Оплата (Finik, QR) подключается позже; до этого —
-// 14 дней «Лучших родителей» бесплатно и заявка «Хочу» на странице тарифов.
-import { setState, useStore, type State } from './store'
+// только заявка «Хочу» на странице тарифов. Пробный период отменён 2026-12-23.
+import { useStore, type State } from './store'
 
 export type Plan = 'free' | 'good' | 'best'
 export const RANK: Record<Plan, number> = { free: 0, good: 1, best: 2 }
@@ -9,7 +9,6 @@ export const PRICE: Record<Exclude<Plan, 'free'>, { month: number; year: number 
   good: { month: 968, year: 9680 },
   best: { month: 1936, year: 19360 },
 }
-export const TRIAL_DAYS = 14
 
 /** Что открыто в каком тарифе. SOS, гайды по безопасности гаджетов и библиотека — всегда бесплатно. */
 export type Feature =
@@ -38,13 +37,9 @@ export const FREE_GROWTH_MAX_AGE = 6 // открыто «с рождения д�
 export function activePlan(s: Pick<State, 'plan'>, now = Date.now()): Plan {
   const p = s.plan
   if (!p) return 'free'
+  if (p.trial) return 'free' // пробный период отменён (решение Adil 2026-12-23): доступ только после оплаты
   if (p.until && Date.parse(p.until) < now) return 'free'
   return p.tier
-}
-export function trialLeft(s: Pick<State, 'plan'>, now = Date.now()): number {
-  const p = s.plan
-  if (!p?.trial || !p.until) return 0
-  return Math.max(0, Math.ceil((Date.parse(p.until) - now) / 864e5))
 }
 export const can = (s: Pick<State, 'plan'>, f: Feature) => RANK[activePlan(s)] >= RANK[FEATURE_PLAN[f]]
 export const canSituation = (s: Pick<State, 'plan'>, slug: string) => FREE_SITUATIONS.has(slug) || can(s, 'situations_all')
@@ -55,7 +50,3 @@ export const canGrowth = (s: Pick<State, 'plan'>, age: number | 'ready') =>
 export function useCan(f: Feature) { return useStore(s => can(s, f)) }
 export function usePlan() { return useStore(s => activePlan(s)) }
 
-/** Пробный период: один раз на этот браузер. */
-export function startTrial() {
-  setState(s => (s.trialUsed ? {} : { trialUsed: true, plan: { tier: 'best', trial: true, until: new Date(Date.now() + TRIAL_DAYS * 864e5).toISOString() } }))
-}

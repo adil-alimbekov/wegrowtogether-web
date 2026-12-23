@@ -681,7 +681,6 @@ button.more-item { border: 0; width: 100%; text-align: left; font: inherit; curs
 .plan .btn { justify-self: start; }
 .plan-seg { margin-top: 22px; display: inline-flex; }
 .plan-seg button { height: 40px; padding: 0 16px; font-size: 14.5px; }
-.trial-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px 18px; border-radius: 20px; background: var(--coral-soft); }
 .lock { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center; padding: 18px; border-radius: 20px; background: var(--card); box-shadow: var(--sh); border: 1.5px dashed color-mix(in srgb, var(--coral) 55%, transparent); }
 .lock .btn { grid-column: 1 / -1; justify-self: start; }
 @media (min-width: 720px) { .lock { grid-template-columns: auto 1fr auto; } .lock .btn { grid-column: auto; } }
