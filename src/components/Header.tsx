@@ -3,7 +3,7 @@ import { setState, useStore } from '../lib/store'
 import { useT } from '../lib/useT'
 import { useRoute } from '../lib/router'
 import { Mark } from './Logo'
-import { LIVE } from '../lib/backend'
+import { LIVE, rememberReturn } from '../lib/backend'
 import { IAuto, IBubble, IHome, IMoon, ISprout, ISun, ICal, IMore, IIdea } from './icons'
 
 const section = (route: string) => route.split('/')[0]
@@ -43,7 +43,7 @@ export function Header() {
             {theme === 'auto' ? <IAuto /> : theme === 'light' ? <ISun /> : <IMoon />}
           </button>
           {!inApp && <>
-            {LIVE && <a className="btn btn-soft btn-sm cta-sm" href="/login">{t.nav_login}</a>}
+            {LIVE && <a className="btn btn-soft btn-sm cta-sm" href="/login" onClick={() => rememberReturn()}>{t.nav_login}</a>}
             <a className="btn btn-primary btn-sm cta-sm" href="/register">{t.hero_cta}</a>
           </>}
           <a className="sos-btn" href="/sos">{t.nav_sos}</a>

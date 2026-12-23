@@ -63,6 +63,19 @@ function takePending(): Pending | null {
   try { return r ? JSON.parse(r) : null } catch { return null }
 }
 
+// Куда вернуть человека после входа (переживает переход по ссылке из письма в новой вкладке).
+const RET = 'wgt.return'
+export function rememberReturn(path = location.pathname + location.search) {
+  if (!path.startsWith('/') || path.startsWith('//') || /^\/(login|register|status)?$/.test(path)) return
+  localStorage.setItem(RET, JSON.stringify({ path, at: Date.now() }))
+}
+export function takeReturn(now = Date.now()): string | null {
+  const r = localStorage.getItem(RET); localStorage.removeItem(RET)
+  try { const v = r ? JSON.parse(r) as { path: string; at: number } : null; return v && now - v.at < 3600_000 && v.path.startsWith('/') && !v.path.startsWith('//') ? v.path : null } catch { return null }
+}
+/** Отправить на вход и потом вернуть сюда. */
+export function loginThen(path?: string) { rememberReturn(path); go('login') }
+
 let afterP: Promise<void> | null = null
 /** После входа: загрузить семью, применить данные регистрации, уйти со страницы входа. */
 export function afterSignIn() {
@@ -89,7 +102,10 @@ export function afterSignIn() {
       return
     }
     const path = location.pathname.replace(/^\/+|\/+$/g, '')
-    if (['', 'login', 'register'].includes(path) || h.includes('=')) go(getState().onboarded ? 'today' : 'status', { replace: true })
+    if (['', 'login', 'register'].includes(path) || h.includes('=')) {
+      const ret = getState().onboarded ? takeReturn() : null
+      go(ret ?? (getState().onboarded ? 'today' : 'status'), { replace: true })
+    }
   })().finally(() => { setTimeout(() => { afterP = null }, 2000) })
   return afterP
 }

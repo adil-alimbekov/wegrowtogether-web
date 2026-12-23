@@ -1,8 +1,7 @@
 // Страница тарифов и заглушка «Доступно в подписке».
 import { useEffect, useState, type ReactNode } from 'react'
 import { FEATURE_PLAN, PRICE, activePlan, type Feature, type Plan } from '../lib/plan'
-import { payEnabled, paymentStatus, sendBetaFeedback, startPay } from '../lib/backend'
-import { go } from '../lib/router'
+import { loginThen, payEnabled, paymentStatus, sendBetaFeedback, startPay } from '../lib/backend'
 import { useStore } from '../lib/store'
 import { useT } from '../lib/useT'
 import { fmt } from '../i18n'
@@ -40,12 +39,12 @@ export function Plans() {
     return () => { stop = true }
   }, [paidId]) // eslint-disable-line react-hooks/exhaustive-deps
   const pay = async (p: Exclude<Plan, 'free'>) => {
-    if (!st.user) { go('/login'); return }
+    if (!st.user) { loginThen('/plans'); return }
     setBusy(p); setPayMsg('')
     const r = await startPay(p, year ? 'year' : 'month', lang)
     if ('url' in r) { location.href = r.url; return }
     setBusy(null)
-    if (r.error === 'auth') go('/login')
+    if (r.error === 'auth') loginThen('/plans')
     else setPayMsg(r.error === 'rate' ? t.pl_pay_rate : t.pl_pay_err)
   }
   const want = async (p: Exclude<Plan, 'free'>) => {
