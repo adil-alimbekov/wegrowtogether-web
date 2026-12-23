@@ -10,6 +10,7 @@ import { HABITS } from '../src/content/habits.ts'
 import { dict } from '../src/i18n.ts'
 const ru = dict.ru
 import { LEGAL } from '../src/content/legal.ts'
+import { ogPng } from './og.mts'
 import { FREE_SITUATIONS, FREE_GROWTH_MAX_AGE, FREE_IDEAS, PRICE } from '../src/lib/plan.ts'
 
 const SITE = 'https://wegrowtogether-web.vercel.app'
@@ -18,9 +19,16 @@ const tpl = readFileSync(dist + 'index.html', 'utf8')
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const ul = (xs: string[]) => '<ul>' + xs.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
 
+// Подпись над заголовком в карточке-превью — по разделу.
+const KICKER: Record<string, string> = { situations: 'Что делать, если…', growth: 'Растём по годам', guides: 'Гаджеты и безопасность', ideas: 'Чем заняться вместе', plans: 'Подписка' }
+const ogJobs: { file: string; kicker?: string; title: string; lead: string }[] = []
 function page(path: string, title: string, desc: string, body: string) {
   const full = `${title} — We Grow Together`
+  const sec = path.split('/')[0]
+  const file = path.replace(/\//g, '--') + '.png'
+  ogJobs.push({ file, kicker: path.includes('/') ? KICKER[sec] : undefined, title, lead: desc })
   let html = tpl
+    .replace(/<meta property="og:image" content=".*?" \/>/, `<meta property="og:image" content="${SITE}/og/${file}" />\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />`)
     .replace(/<title>.*?<\/title>/, `<title>${esc(full)}</title>`)
     .replace(/<meta name="description" content=".*?" \/>/, `<meta name="description" content="${esc(desc)}" />`)
     .replace(/<meta property="og:title" content=".*?" \/>/, `<meta property="og:title" content="${esc(full)}" />`)
@@ -66,4 +74,8 @@ for (const [k, d] of Object.entries(LEGAL.ru)) page(k, d.title, d.lead, `<h1>${e
 page('sos', 'SOS', 'Номера экстренных служб Кыргызстана и первые шаги, если ребёнок заболел, пропал или в опасности.', '<h1>SOS</h1><p>103 — скорая, 102 — милиция, 101 — пожарная, 112 — служба спасения, 111 — детский телефон доверия.</p>')
 
 writeFileSync(dist + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`)
-console.log(`prerender: ${urls.length} страниц`)
+mkdirSync(dist + 'og', { recursive: true })
+const t0 = Date.now()
+for (let i = 0; i < ogJobs.length; i += 8)
+  await Promise.all(ogJobs.slice(i, i + 8).map(async j => writeFileSync(dist + 'og/' + j.file, await ogPng(j))))
+console.log(`prerender: ${urls.length} страниц, ${ogJobs.length} превью за ${((Date.now() - t0) / 1000).toFixed(1)} с`)

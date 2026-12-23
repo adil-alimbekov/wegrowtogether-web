@@ -1,3 +1,4 @@
+import { Share } from '../components/Share'
 import { GUIDES } from '../content'
 import { setFeedback, useStore } from '../lib/store'
 import { useT } from '../lib/useT'
@@ -74,6 +75,7 @@ export function GuidePage({ slug }: { slug: string }) {
           <p className="art-short">{g.lead}</p>
           <div className="meter" style={{ maxWidth: 360 }}><i style={{ width: `${(done / keys.length) * 100}%` }} /></div>
           <p className="small">{fmt(t.gd_progress, { d: done, n: keys.length })}</p>
+          <Share title={g.title} text={g.lead} />
         </header>
         <div className="art-body">
           {g.sections.map((s, si) => (
