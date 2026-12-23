@@ -13,6 +13,7 @@ import { todayMoods } from './Kids'
 import { FamilyPath } from '../components/FamilyPath'
 import { can, canIdea } from '../lib/plan'
 import { LockCard } from './Plans'
+import { canGrowth } from '../lib/plan'
 import { occurrences } from '../lib/dates'
 import { KIND_C } from './Calendar'
 import { IdeaCard, ideaOfDay } from './Ideas'
@@ -70,7 +71,7 @@ export function Today() {
           {moods.slice(-4).map(m => <span key={m.at}>{m.e} {s.children.find(c => c.id === m.kid)?.name ?? ''} {m.name[lang].toLowerCase()} · {new Date(m.at).toLocaleTimeString(lang === 'kg' ? 'ky-KG' : 'ru-RU', { hour: '2-digit', minute: '2-digit' })}</span>)}
         </a>}
 
-        {!canTime && !canCal ? <LockCard need="good" inline note={t.pl_lock_today} /> : <div className="today-top">
+        {(canTime || canCal) && <div className="today-top">
           {canTime && <TimeTogether />}
           {canCal && <section className="panel stack" style={{ gap: 10, alignContent: 'start' }}>
             <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 22 }}>{t.nav_calendar}</h2><a className="more-link" href="/calendar">{t.cal_add}<IArrow /></a></div>
@@ -108,12 +109,15 @@ export function Today() {
                   <span className="sit-topic">{c.name} · {formatAge(y * 12, lang)}</span>
                   <b>{ms.title}</b>
                   <span className="sit-short">{ms.lead}</span>
-                  <ul>{ms.skills.slice(0, 3).map(sk => <li key={sk.text}>{sk.text}</li>)}</ul>
+                  {canGrowth(s, y) ? <ul>{ms.skills.slice(0, 3).map(sk => <li key={sk.text}>{sk.text}</li>)}</ul>
+                    : <span className="small">🔒 {fmt(t.pl_lock_t, { p: t.pl_good })}</span>}
                 </a>
               )
             })}
           </div>
         </section>}
+
+        {!canTime && !canCal && <section className="today-sec"><LockCard need="good" inline note={t.pl_lock_today} /></section>}
 
         {asked.length > 0 && <section className="today-sec">
           <h2>{t.td_asked}</h2>
