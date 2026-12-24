@@ -2,6 +2,7 @@ import type { Stage } from '../lib/age'
 import type { Situation, Topic } from './types'
 import { SITUATIONS_YOUNG } from './situations-young'
 import { SITUATIONS_OLDER } from './situations-older'
+import { SEARCH_TAGS } from './search-tags'
 
 export { MILESTONES, READY_AT_18 } from './milestones'
 export { GUIDES, SAFETY_KIT } from './guides'
@@ -31,17 +32,47 @@ export const STAGE_ORDER: Stage[] = ['prenatal', 's0_3', 's3_7', 's7_12', 's12_1
 export const STAGE_AGE: Record<Stage, number> = { prenatal: 0, s0_3: 1, s3_7: 4, s7_12: 9, s12_18: 14, adult: 17 }
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е')
-/** Поиск по ситуациям: все слова запроса (по первым 4 буквам, чтобы ловить окончания). */
+const split = (s: string) => norm(s).split(/[^a-zа-яөүң0-9]+/i).filter(Boolean)
+/** Слова, которые есть почти в каждом запросе и ничего не уточняют. */
+const STOP = new Set('в во на и с со по у к ко от до за о об а но ли же мой моя мои мне меня мы наш наша что как если делать сделать очень все это чтобы ребенок ребенка ребенку ребенком дети детей детям сын сына сыну дочь дочка дочки дочке малыш малыша бала балам баланы'.split(' '))
+const stem = (w: string) => w.length <= 4 ? w : w.length <= 6 ? w.slice(0, -1) : w.slice(0, Math.max(5, Math.min(8, w.length - 2)))
+/** Запросы об опасности всегда ведут к нужному разбору первым. */
+const DANGER: [RegExp, string][] = [
+  [/реж|порез|суицид|самоуб|селфхарм|вены|жить не хоч|не хоч\S* жить|умереть|өзүн кес|жашагы/, 'samopovrezhdenie-ne-hochu-zhit'],
+  [/груминг|интим|нюдс|шантаж|педоф|домога|просит фот|незнаком\S* пиш/, 'perepiska-s-neznakomym-vzroslym-gruming'],
+]
+
+/** Запрос похож на опасную ситуацию: показываем ссылку на SOS над результатами. */
+export const isDangerQuery = (q: string) => DANGER.some(([re]) => re.test(norm(q)))
+
+/** Поиск по ситуациям: по началу слов, с синонимами из SEARCH_TAGS; «не» склеивается со следующим словом. */
 export function searchSituations(q: string, list = SITUATIONS) {
-  const words = norm(q).split(/[^a-zа-яөүң0-9]+/i).filter(w => w.length > 1).map(w => w.slice(0, Math.max(3, Math.min(5, w.length - 1))))
-  if (!words.length) return list
+  const raw = split(q)
+  const exact = raw.filter(w => w.length > 3 && !STOP.has(w))
+  const terms: string[] = []
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === 'не' && raw[i + 1]) { terms.push('не ' + stem(raw[++i])); continue }
+    if (raw[i].length > 1 && !STOP.has(raw[i])) terms.push(stem(raw[i]))
+  }
+  if (!terms.length) return list
+  const qn = norm(q)
+  const pinned = DANGER.filter(([re]) => re.test(qn)).map(([, slug]) => slug)
+  const has = (words: string[], text: string, t: string) => t.includes(' ') ? (' ' + text + ' ').includes(' ' + t) : words.some(w => w.startsWith(t))
   const scored = list.map(s => {
-    const title = norm(s.title), body = norm([s.short, s.why, ...s.now].join(' '))
-    let sc = 0
-    for (const w of words) sc += title.includes(w) ? 3 : body.includes(w) ? 1 : -2
-    return { s, sc }
+    const ru = situationBySlug(s.slug)
+    const titleT = norm([s.title, ru?.title ?? ''].join(' ')), tagT = norm(SEARCH_TAGS[s.slug] ?? '')
+    const bodyT = norm([s.short, s.why, ...s.now].join(' '))
+    const tw = split(titleT), gw = split(tagT), bw = split(bodyT)
+    let sc = 0, hits = 0
+    for (const t of terms) {
+      const w = has(tw, titleT, t) ? 3 : has(gw, tagT, t) ? 3 : has(bw, bodyT, t) ? 1 : -2
+      sc += w; if (w > 0) hits++
+    }
+    for (const w of exact) if (tw.includes(w) || gw.includes(w)) sc += 1
+    if (pinned.includes(s.slug)) sc += 100
+    return { s, sc, hits }
   })
-  return scored.filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.s)
+  return scored.filter(x => x.sc >= 100 || (x.sc > 0 && x.hits * 2 >= terms.length)).sort((a, b) => b.sc - a.sc).map(x => x.s)
 }
 
 export function situationsFor(stage: Stage | 'all', topic: Topic | 'all' = 'all') {

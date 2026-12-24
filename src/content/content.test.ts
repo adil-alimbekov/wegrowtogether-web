@@ -81,3 +81,27 @@ describe('путь семьи', () => {
     expect(pathLevel(10).progress).toBeCloseTo(0.5)
   })
 })
+
+describe('поиск словами родителей', () => {
+  const top = (q: string) => searchSituations(q)[0]?.slug
+  it('находит частые запросы по синонимам', () => {
+    expect(top('кричу на ребёнка')).toBe('parent-yells-and-breaks-down')
+    expect(top('срываюсь')).toBe('parent-yells-and-breaks-down')
+    expect(top('развод')).toBe('parents-divorce')
+    expect(top('умерла бабушка')).toBe('death-of-loved-one')
+    expect(top('горшок')).toBe('potty-training')
+    expect(top('бьёт брата')).toBe('siblings-fight')
+    expect(top('буллинг')).toBe('v-klasse-obizhayut-travlya')
+    expect(top('не ест')).toBe('toddler-refuses-food')
+    expect(top('влюбился')).toBe('pervaya-vlyublyonnost-otnosheniya')
+  })
+  it('опасные запросы ведут к нужному разбору первым', () => {
+    expect(top('режет руки')).toBe('samopovrezhdenie-ne-hochu-zhit')
+    expect(top('дочь говорит что не хочет жить')).toBe('samopovrezhdenie-ne-hochu-zhit')
+    expect(top('незнакомый просит фото')).toBe('perepiska-s-neznakomym-vzroslym-gruming')
+  })
+  it('не путает «температура» и «темперамент», «развод» и «развитие»', () => {
+    expect(searchSituations('температура').map(s => s.slug)).not.toContain('siblings-fight')
+    expect(searchSituations('развод').length).toBeLessThanOrEqual(3)
+  })
+})

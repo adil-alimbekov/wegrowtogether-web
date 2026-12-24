@@ -1,6 +1,6 @@
 import { Share } from '../components/Share'
 import { useEffect, useMemo, useState } from 'react'
-import { SITUATIONS, STAGE_ORDER, TOPICS, searchSituations, situationBySlug, situationsFor, type Situation, type Topic } from '../content'
+import { SITUATIONS, STAGE_ORDER, TOPICS, isDangerQuery, searchSituations, situationBySlug, situationsFor, type Situation, type Topic } from '../content'
 import { ageInMonths, stageOf, type Stage } from '../lib/age'
 import { setFeedback, useStore } from '../lib/store'
 import { useT } from '../lib/useT'
@@ -11,6 +11,7 @@ import { NotFound } from './NotFound'
 import { useTitle } from '../lib/meta'
 import { canSituation } from '../lib/plan'
 import { LockCard } from './Plans'
+import { scanCrisis } from '../lib/crisis'
 
 export function useFamilyStages(): Stage[] {
   const kids = useStore(s => s.children)
@@ -53,7 +54,11 @@ export function SituationsList() {
   const k = useKg()
   const base = situationsFor(stage).map(s => locSituation(s, k))
   const topics = [...new Set(base.map(s => s.topic))]
-  const list = searchSituations(q, base.filter(s => topic === 'all' || s.topic === topic))
+  const found = searchSituations(q, base.filter(s => topic === 'all' || s.topic === topic))
+  // В выбранном возрасте ничего нет — ищем во всех, чтобы не показывать пустой экран.
+  const wider = q && !found.length && (stage !== 'all' || topic !== 'all') ? searchSituations(q, SITUATIONS.map(s => locSituation(s, k))) : []
+  const list = found.length ? found : wider
+  const danger = q.length > 3 && (isDangerQuery(q) || scanCrisis(q).some(f => f.severity === 'high'))
   return (
     <main id="main" className="page">
       <div className="wrap">
@@ -76,13 +81,17 @@ export function SituationsList() {
             {topics.map(tp => <button key={tp} className="chip chip-sm" aria-pressed={topic === tp} onClick={() => setTopic(tp)}>{TOPICS[tp][lang]}</button>)}
           </div>
         </div>
-        <p className="small" aria-live="polite" style={{ margin: '4px 0 14px' }}>{fmt(t.sit_found, { n: list.length })}</p>
+        {danger && <a className="sit-danger" href="/sos"><b>{t.sit_danger}</b><span>{t.sit_danger_go} <IArrow /></span></a>}
+        <p className="small" aria-live="polite" style={{ margin: '4px 0 14px' }}>{wider.length ? t.sit_wider : list.length ? fmt(t.sit_found, { n: list.length }) : ''}</p>
         {list.length ? (
           <div className="sit-grid">{list.map(s => <SituationCard key={s.slug} s={s} />)}</div>
         ) : (
-          <div className="empty">
+          <div className="empty stack" style={{ gap: 12 }}>
             <p>{t.sit_none}</p>
-            <button className="btn btn-soft btn-sm" onClick={() => { setQ(''); setStage('all'); setTopic('all') }}>{t.sit_reset}</button>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <a className="btn btn-primary btn-sm" href={'/feedback?kind=content&from=/situations&msg=' + encodeURIComponent(t.sit_suggest_msg + ' ' + q)}>{t.sit_suggest}</a>
+              <button className="btn btn-soft btn-sm" onClick={() => { setQ(''); setStage('all'); setTopic('all') }}>{t.sit_reset}</button>
+            </div>
           </div>
         )}
       </div>
