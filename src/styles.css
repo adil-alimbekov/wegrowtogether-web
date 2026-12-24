@@ -726,3 +726,5 @@ a.cm-card:hover { box-shadow: var(--sh2, var(--sh)); }
 .adm-table { display: grid; gap: 8px; }
 .topnav a, .hdr .btn { white-space: nowrap; }
 @media (min-width: 900px) and (max-width: 1179px) { .hdr .btn-primary.cta-sm { display: none; } }
+.sit-danger { display: grid; gap: 4px; padding: 14px 16px; margin: 4px 0 10px; border-radius: 16px; background: var(--sos-soft); color: var(--ink); text-decoration: none; }
+.sit-danger span { color: var(--sos); font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }

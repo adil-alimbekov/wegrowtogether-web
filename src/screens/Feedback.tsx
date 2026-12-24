@@ -10,9 +10,10 @@ const KINDS: BetaFeedback['kind'][] = ['bug', 'content', 'idea', 'like']
 export function Feedback() {
   const { t, lang } = useT()
   useTitle(t.fb_title, t.fb_lead)
-  const from = new URLSearchParams(location.search).get('from')?.slice(0, 200) || ''
-  const [kind, setKind] = useState<BetaFeedback['kind']>('bug')
-  const [message, setMessage] = useState('')
+  const params = new URLSearchParams(location.search)
+  const from = params.get('from')?.slice(0, 200) || ''
+  const [kind, setKind] = useState<BetaFeedback['kind']>(KINDS.find(k => k === params.get('kind')) ?? 'bug')
+  const [message, setMessage] = useState(params.get('msg')?.slice(0, 300) ?? '')
   const [contact, setContact] = useState('')
   const [st, setSt] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
   const submit = async (e: FormEvent) => {
