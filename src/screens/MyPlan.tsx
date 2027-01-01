@@ -142,7 +142,7 @@ function PlanInput({ onDone, hasPlan }: { onDone: () => void; hasPlan: boolean }
           <label className="field"><span className="sr">{t.story_text}</span>
             <textarea className="textarea" value={text + (interim ? ' ' + interim : '')} onChange={e => setText(e.target.value)} placeholder={t.mp_ph} maxLength={3000} readOnly={rec} />
           </label>
-          <div className="chips" role="group" aria-label={t.story_example}>
+          <div className="chips chips-wrap" role="group" aria-label={t.story_example}>
             {t.mp_examples.map(x => <button key={x} className="chip chip-sm" onClick={() => setText(x)}>{x}</button>)}
           </div>
           {msg && <p className="note warm" role="status">{msg}</p>}

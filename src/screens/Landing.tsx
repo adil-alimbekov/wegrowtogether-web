@@ -1,6 +1,7 @@
+import { PhoneFrame } from '../components/IPhone'
 import { useState, type FormEvent } from 'react'
 import { Numbers } from '../components/Numbers'
-import { IArrow, IBubble, ICheck, IPhone, ISearch, IShield, ISprout, IGrow } from '../components/icons'
+import { IArrow, IBubble, ICheck, IPhone, ISearch, IShield, ISprout, IGrow, IHome, IIdea, IMore } from '../components/icons'
 import { MILESTONES, SITUATIONS, STAGE_AGE, STAGE_ORDER, situationsFor } from '../content'
 import { type Stage } from '../lib/age'
 import type { Concern } from '../lib/parser'
@@ -61,17 +62,21 @@ export function Landing() {
           </div>
 
           <div className="hero-phone in" style={{ ['--d' as string]: '200ms' }} aria-hidden="true">
-            <div className="phone">
-              <div className="phone-top"><span /></div>
+            <PhoneFrame>
               <div className="phone-body">
                 <p className="ph-label">{t.l_mock_label}</p>
                 <p className="ph-title">{sample.title}</p>
                 <p className="ph-short">{sample.short}</p>
+                <p className="ph-h">{t.sit_why}</p>
+                <p className="ph-why">{sample.why}</p>
                 <p className="ph-h">{t.sit_now}</p>
-                <ol>{sample.now.slice(0, 3).map(x => <li key={x}>{x}</li>)}</ol>
-                {sample.say[0] && <p className="ph-say">{sample.say[0]}</p>}
+                <ol>{sample.now.slice(0, 4).map(x => <li key={x}>{x}</li>)}</ol>
+                {sample.say[0] && <><p className="ph-h">{t.sit_say}</p><p className="ph-say">{sample.say[0]}</p></>}
               </div>
-            </div>
+              <div className="ph-tabbar">
+                <span><IHome />{t.nav_today}</span><span className="on"><IBubble />{t.nav_situations}</span><span><ISprout />{t.nav_growth}</span><span><IIdea />{t.nav_ideas}</span><span><IMore />{t.nav_more}</span>
+              </div>
+            </PhoneFrame>
             <a className="phone-cta" href={'/situations/' + sample.slug} tabIndex={-1}>{t.l_mock_more}<IArrow /></a>
           </div>
         </div>

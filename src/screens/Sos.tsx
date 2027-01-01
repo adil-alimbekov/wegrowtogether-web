@@ -9,7 +9,6 @@ export function Sos() {
         <h1 className="sos-h">{t.sos_title}</h1>
         <p style={{ fontSize: 18, fontWeight: 500 }}>{t.sos_lead}</p>
         <Numbers />
-        <p className="tiny">* {t.sos_check}</p>
         {blocks.map(([h, items], i) => (
           <details className="acc" key={h} open={i === 0}>
             <summary>{h}</summary>

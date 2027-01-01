@@ -63,7 +63,7 @@ export function Calendar() {
           const age = year - k.birthYear
           return (
             <div className="note warm bday-hint" key={k.id}>
-              <span>{fmt(t.cal_bday_hint, { month: t.months[k.birthMonth - 1].toLowerCase(), name: k.name, age: formatAge(age * 12, lang) })}</span>
+              <span>{fmt(t.cal_bday_hint, { month: t.months_in[k.birthMonth - 1], name: k.name, age: formatAge(age * 12, lang) })}</span>
               <button className="btn btn-ghost btn-sm" onClick={() => newEvent({ kind: 'birthday', childId: k.id, title: `${t.cal_k_birthday}: ${k.name}`, repeat: 'yearly', day: `${year}-${String(k.birthMonth).padStart(2, '0')}-01` })}>{t.cal_bday_add}</button>
             </div>
           )
