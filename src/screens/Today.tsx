@@ -71,6 +71,13 @@ export function Today() {
           {moods.slice(-4).map(m => <span key={m.at}>{m.e} {s.children.find(c => c.id === m.kid)?.name ?? ''} {m.name[lang].toLowerCase()} · {new Date(m.at).toLocaleTimeString(lang === 'kg' ? 'ky-KG' : 'ru-RU', { hour: '2-digit', minute: '2-digit' })}</span>)}
         </a>}
 
+        <section className="today-sec">
+          <h2>{t.td_for_you}</h2>
+          <TipCards more />
+        </section>
+
+        {canVoice && <PlanToday />}
+
         {(canTime || canCal) && <div className="today-top">
           {canTime && <TimeTogether />}
           {canCal && <section className="panel stack" style={{ gap: 10, alignContent: 'start' }}>
@@ -83,19 +90,12 @@ export function Today() {
           </section>}
         </div>}
 
-        {canVoice && <PlanToday />}
-
         {canPath && <FamilyPath />}
 
         {idea && <section className="today-sec">
           <div className="row" style={{ justifyContent: 'space-between' }}><h2>{t.id_today}</h2><a className="more-link" href="/ideas">{t.id_all}<IArrow /></a></div>
           <div className="idea-today"><IdeaCard a={idea} /><button className="btn btn-soft btn-sm" onClick={() => setShift(x => x + 1)}>{t.id_other}</button></div>
         </section>}
-
-        <section className="today-sec">
-          <h2>{t.td_for_you}</h2>
-          <TipCards more />
-        </section>
 
         {kids.length > 0 && <section className="today-sec">
           <h2>{t.td_growth}</h2>
